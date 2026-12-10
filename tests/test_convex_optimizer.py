@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from scripts.blender import blend, load_catalog
+from scripts.blender import load_catalog
 from scripts.convex_optimizer import (
     balance_available_wastes,
     synthesize_optimal_recipe,

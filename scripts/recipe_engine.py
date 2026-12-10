@@ -19,14 +19,13 @@ Implements the multi-objective constrained optimizer with:
 
 from __future__ import annotations
 
-import math
 import pickle
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from scripts.blender import blend, load_catalog
+from scripts.blender import blend
 from scripts.optimize import (
     load_plant_needs,
     load_ingredients,

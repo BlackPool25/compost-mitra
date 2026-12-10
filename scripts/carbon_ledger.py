@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 # Default IPCC Degradable Organic Carbon (DOC) wet-basis fractions
 IPCC_DOC_DEFAULTS = {

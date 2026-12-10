@@ -52,12 +52,11 @@ for pkg in ["python-docx", "reportlab", "Pillow"]:
         subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
 
 # ── imports ──────────────────────────────────────────────────────────────────
-import copy
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Pt
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -65,7 +64,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    Image as RLImage, KeepTogether, PageBreak
+    Image as RLImage, KeepTogether
 )
 from PIL import Image as PILImage
 
@@ -813,7 +812,6 @@ def build_pdf():
         title="CompostMitra EVS Synopsis — BMSIT&M 2026-27",
         author="Dept of AI & ML, BMSIT&M",
     )
-    W = doc.width
 
     # styles
     H1 = ParagraphStyle("h1", fontName="Times-Bold", fontSize=14, leading=18,
@@ -826,8 +824,6 @@ def build_pdf():
                            alignment=TA_JUSTIFY, spaceAfter=4)
     SMALL = ParagraphStyle("sm", fontName="Times-Roman", fontSize=10, leading=14,
                             alignment=TA_JUSTIFY, spaceAfter=3)
-    TINY = ParagraphStyle("ti", fontName="Times-Roman", fontSize=9, leading=13,
-                           alignment=TA_JUSTIFY, spaceAfter=2)
     CTR = ParagraphStyle("ctr", fontName="Times-Bold", fontSize=13, leading=17,
                           alignment=TA_CENTER, spaceAfter=4)
     CAP = ParagraphStyle("cap", fontName="Times-Bold", fontSize=10, leading=13,

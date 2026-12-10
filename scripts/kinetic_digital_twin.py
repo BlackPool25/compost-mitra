@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -236,7 +236,6 @@ def simulate_composting_pile(
 
         # Evaporative moisture loss (kg/day)
         # Driven by saturated vapor pressure difference and biological temperature
-        t_kelvin = T + 273.15
         p_sat = 610.78 * math.exp(17.27 * T / (T + 237.3))  # Pa
         p_amb = 610.78 * math.exp(17.27 * ambient_temp_c / (ambient_temp_c + 237.3)) * 0.60
         delta_p = max(0.0, p_sat - p_amb)

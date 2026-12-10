@@ -11,11 +11,10 @@ import os
 import sys
 import base64
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -26,7 +25,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import json
 from scripts.blender import blend, load_catalog
 from scripts.carbon_ledger import calculate_carbon_avoidance, generate_esg_certificate
-from scripts.convex_optimizer import balance_available_wastes, synthesize_optimal_recipe
+from scripts.convex_optimizer import balance_available_wastes
 from scripts.dose_calculator import calculate_crop_dose
 from scripts.kinetic_digital_twin import simulate_composting_pile
 from scripts.recipe_engine import optimize_recipes, get_cached_models

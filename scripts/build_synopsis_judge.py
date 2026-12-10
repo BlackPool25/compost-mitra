@@ -42,7 +42,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from docx.shared import Pt, Inches, RGBColor
+from docx.shared import Pt, RGBColor
 
 # ---------------------------------------------------------------- content ----
 COLLEGE = [
@@ -635,7 +635,7 @@ def build_pdf():
     from reportlab.lib.units import mm
     from reportlab.lib import colors
     from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
-                                    TableStyle, PageBreak)
+                                    TableStyle)
     from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
     from reportlab.lib.fonts import tt2ps  # noqa: F401 (ensures font map present)
 
@@ -657,7 +657,6 @@ def build_pdf():
     ctr0 = ParagraphStyle("ctr0", parent=ctr, fontSize=14, leading=17)
     cell = ParagraphStyle("cell", fontName="Times-Roman", fontSize=9, leading=11)
     cellh = ParagraphStyle("cellh", parent=cell, fontName="Times-Bold")
-    capcell = ParagraphStyle("capcell", parent=cell, alignment=TA_CENTER)
     ref = ParagraphStyle("ref", parent=body, leftIndent=12, firstLineIndent=-8)
     sig = ParagraphStyle("sig", parent=body, alignment=TA_RIGHT)
 
@@ -715,7 +714,7 @@ def build_pdf():
 
     def fig1():
         d = Drawing(NET, 330)
-        cx, bw, bh, gap = 150, 190, 34, 16
+        cx, bw, bh, _gap = 150, 190, 34, 16
         ys = [278, 228, 178, 128, 78]
         labels = [
             ["DATA", "452 real + audit file + 310-row slice"],
@@ -996,7 +995,6 @@ def verify():
     print("refs [4]-[11] readback (pdf):")
     flat_pdf = " ".join(pdf_text.split())
     for n in range(4, 12):
-        key = REFERENCES[n - 1][:40].replace("&", "&")
         print(f"  [{n}] {'OK' if REFERENCES[n - 1][:40] in pdf_text or REFERENCES[n - 1][:40] in flat_pdf else 'MISS'}")
     print(f"cover line check: docx={'OK' if 'Project Category: Application Project' in full_docx else 'MISS'} "
           f"pdf={'OK' if 'Project Category: Application Project' in pdf_text else 'MISS'}")
