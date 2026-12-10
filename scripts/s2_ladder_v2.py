@@ -395,6 +395,31 @@ def main() -> int:
     for ln in lines:
         print(ln)
     print(f"\nsaved metrics to {out}")
+
+    try:
+        import pickle
+        df_full = load_data()
+        X_full = df_full[FEATURE_SETS["sensor"]]
+        y_full = df_full["mature"].astype(int)
+
+        final_models = {}
+        for name, est in build_models():
+            if name in ("rf", "xgb"):
+                e = clone(est)
+                e.fit(X_full, y_full)
+                final_models[name] = e
+
+        ridge_pipeline = make_pipeline(StandardScaler(), Ridge(random_state=RANDOM_STATE))
+        ridge_pipeline.fit(X_full, df_full["gi"].astype(float))
+        final_models["ridge_gi"] = ridge_pipeline
+
+        model_pkl_path = Path("models/compost_models.pkl")
+        with open(model_pkl_path, "wb") as pf:
+            pickle.dump(final_models, pf)
+        print(f"saved trained models to {model_pkl_path}")
+    except Exception as ex:
+        print(f"NOTE: could not serialize models: {ex}", file=sys.stderr)
+
     return 0
 
 

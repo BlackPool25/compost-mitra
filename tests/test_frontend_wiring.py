@@ -48,19 +48,36 @@ def _make_fake_streamlit() -> types.ModuleType:
         n = spec if isinstance(spec, int) else len(spec or [1, 2])
         return [_DummyCtx() for _ in range(int(n))]
 
+    def _selectbox(label=None, options=None, index=0, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        try:
+            opts = list(options or [])
+            return opts[int(index or 0)] if opts else None
+        except (TypeError, ValueError, IndexError):
+            return None
+
     mod.set_page_config = lambda *a, **k: None
     mod.markdown = lambda *a, **k: None
     mod.caption = lambda *a, **k: None
+    mod.success = lambda *a, **k: None
     mod.columns = _columns  # type: ignore[attr-defined]
     mod.radio = lambda *a, **k: 1
     mod.multiselect = lambda *a, **k: ["Tomato"]
+    mod.selectbox = _selectbox  # type: ignore[attr-defined]
     mod.slider = lambda *a, **k: 5
     mod.number_input = lambda *a, **k: 0.0
+    mod.text_input = lambda *a, **k: ""
+    mod.data_editor = lambda rows, *a, **k: rows
+    mod.file_uploader = lambda *a, **k: None
+    mod.download_button = lambda *a, **k: None
     mod.button = lambda *a, **k: False
     mod.expander = lambda *a, **k: _DummyCtx()
     mod.plotly_chart = lambda *a, **k: None
     mod.rerun = lambda *a, **k: None
     mod.cache_data = _cache_data  # type: ignore[attr-defined]
+    mod.column_config = types.SimpleNamespace(
+        TextColumn=lambda *a, **k: None,
+        NumberColumn=lambda *a, **k: None,
+    )
     mod.session_state = _FakeState({"current_step": 1})  # type: ignore[attr-defined]
     mod.query_params = {}  # type: ignore[attr-defined]
     mod.sidebar = _DummyCtx()  # type: ignore[attr-defined]
@@ -69,8 +86,19 @@ def _make_fake_streamlit() -> types.ModuleType:
 
 def _ensure_app_imported():  # type: ignore[no-untyped-def]
     if "app" in sys.modules:
+        # A sibling test module may have cached a partial/broken `app`
+        # without registering our fake streamlit (e.g. an older import
+        # path that hit the real ImportError fallback in app.py).
+        # Guarantee the fake is present so `sys.modules["streamlit"]`
+        # lookups below never KeyError.
+        if "streamlit" not in sys.modules:
+            sys.modules["streamlit"] = _make_fake_streamlit()
         return sys.modules["app"]
     fake_st = _make_fake_streamlit()
+    # Register BEFORE exec_module: app.py does `import streamlit` at top
+    # and only has a minimal ImportError fallback (no cache_data), so the
+    # full fake must already be importable for envs without streamlit.
+    sys.modules["streamlit"] = fake_st
     try:
         import plotly.graph_objects  # noqa: F401
     except ImportError:

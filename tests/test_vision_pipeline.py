@@ -13,9 +13,13 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-import numpy as np
 import pytest
-from PIL import Image
+
+# scripts/vision_pipeline.py imports PIL at module top, so the whole test
+# module is skipped (not failed) in envs without Pillow/numpy — e.g. a
+# minimal local venv. The Docker gates image installs pillow explicitly.
+np = pytest.importorskip("numpy", reason="vision pipeline tests need numpy")
+Image = pytest.importorskip("PIL.Image", reason="vision pipeline tests need Pillow")
 
 from scripts.convex_optimizer import balance_available_wastes
 from scripts.vision_pipeline import (

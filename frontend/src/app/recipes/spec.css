@@ -1,0 +1,54 @@
+/* Feed lane — same 200px painted-balcony banner as Mix, sentence form + side panel,
+   3-col recipe grid. Theme tokens only. */
+
+.spec-banner {
+  position: relative;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: #fff7e6;
+  background:
+    radial-gradient(700px 220px at 82% 20%, rgba(246, 199, 155, 0.35), transparent 70%),
+    radial-gradient(500px 200px at 12% 90%, rgba(31, 61, 43, 0.55), transparent 70%),
+    linear-gradient(100deg, #3b2b1e 0%, #6b3a1a 34%, #b4531a 58%, #1f3d2b 100%);
+}
+.spec-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 247, 230, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+.spec-banner .container { position: relative; z-index: 1; }
+.spec-banner h1 { color: #fff7e6; margin: 0 0 8px; font-size: clamp(2rem, 4.5vw, 3rem); }
+.spec-banner h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; color: #f6c79b; }
+.spec-banner p { margin: 0; color: #f3e4cf; max-width: 60ch; }
+
+#rec-setup-ready { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.rec-form { grid-column: span 8; min-width: 0; font-size: 1.1rem; line-height: 2.1; }
+.rec-form select, .rec-form input { width: auto; display: inline-block; margin: 0 6px; }
+.rec-side { grid-column: span 4; min-width: 0; }
+@media (max-width: 960px) {
+  .rec-form, .rec-side { grid-column: 1 / -1; }
+}
+
+#rec-inventory { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+#rec-inventory li[data-row] {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  font-size: 1rem; line-height: 1.5;
+}
+#rec-inventory input[data-col="qty"] { width: 90px; }
+#rec-inventory button[data-col="remove"] {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: #fff; cursor: pointer; font-size: 1rem; line-height: 1;
+}
+
+#rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 960px) { #rec-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #rec-list { grid-template-columns: minmax(0, 1fr); } }
+
+.rec-summary { font-size: 1rem; }
+[hidden] { display: none !important; }

@@ -1,5 +1,5 @@
 {
-  "dataset": "data/clean/hafsa_452.csv",
+  "dataset": "data\\clean\\hafsa_452.csv",
   "target_definition": "mature = 1 if gi >= 80.0 else 0 (biological germination index maturity)",
   "n_rows": 452,
   "n_batches": 46,
@@ -205,35 +205,35 @@
         },
         "xgb": {
           "cv_mean": {
-            "accuracy": 0.8688,
-            "balanced_accuracy": 0.8618,
-            "f1": 0.8383,
-            "roc_auc": 0.9512,
-            "pr_auc_ap": 0.9244
+            "accuracy": 0.8811,
+            "balanced_accuracy": 0.8768,
+            "f1": 0.8562,
+            "roc_auc": 0.9519,
+            "pr_auc_ap": 0.9269
           },
           "cv_std": {
-            "accuracy": 0.0435,
-            "balanced_accuracy": 0.0423,
-            "f1": 0.0593,
-            "roc_auc": 0.0392,
-            "pr_auc_ap": 0.0786
+            "accuracy": 0.0608,
+            "balanced_accuracy": 0.0592,
+            "f1": 0.0789,
+            "roc_auc": 0.0401,
+            "pr_auc_ap": 0.0771
           },
           "holdout": {
-            "accuracy": 0.8182,
-            "balanced_accuracy": 0.812,
-            "f1": 0.7778,
-            "roc_auc": 0.9316,
-            "pr_auc_ap": 0.9013
+            "accuracy": 0.7955,
+            "balanced_accuracy": 0.7927,
+            "f1": 0.7568,
+            "roc_auc": 0.9338,
+            "pr_auc_ap": 0.8992
           },
           "holdout_confusion_tn_fp_fn_tp": {
-            "tn": 22,
-            "fp": 4,
+            "tn": 21,
+            "fp": 5,
             "fn": 4,
             "tp": 14
           },
           "holdout_wilson95": [
-            0.6804,
-            0.9049
+            0.655,
+            0.8885
           ],
           "gate_pass": true,
           "seed_pass_rate_5seed": 1.0,
@@ -374,31 +374,31 @@
         },
         "xgb": {
           "cv_mean": {
-            "accuracy": 0.8695,
-            "balanced_accuracy": 0.8793,
-            "f1": 0.853,
-            "roc_auc": 0.9538,
-            "pr_auc_ap": 0.9346
+            "accuracy": 0.8571,
+            "balanced_accuracy": 0.8666,
+            "f1": 0.8396,
+            "roc_auc": 0.9529,
+            "pr_auc_ap": 0.9349
           },
           "cv_std": {
-            "accuracy": 0.0842,
-            "balanced_accuracy": 0.0699,
-            "f1": 0.0927,
-            "roc_auc": 0.0462,
-            "pr_auc_ap": 0.0782
+            "accuracy": 0.0792,
+            "balanced_accuracy": 0.0589,
+            "f1": 0.0839,
+            "roc_auc": 0.048,
+            "pr_auc_ap": 0.0775
           },
           "holdout": {
             "accuracy": 0.9091,
-            "balanced_accuracy": 0.9145,
-            "f1": 0.8947,
-            "roc_auc": 0.953,
-            "pr_auc_ap": 0.9177
+            "balanced_accuracy": 0.8974,
+            "f1": 0.8824,
+            "roc_auc": 0.9637,
+            "pr_auc_ap": 0.9413
           },
           "holdout_confusion_tn_fp_fn_tp": {
-            "tn": 23,
-            "fp": 3,
-            "fn": 1,
-            "tp": 17
+            "tn": 25,
+            "fp": 1,
+            "fn": 3,
+            "tp": 15
           },
           "holdout_wilson95": [
             0.7884,
@@ -546,35 +546,35 @@
         },
         "xgb": {
           "cv_mean": {
-            "accuracy": 0.8835,
-            "balanced_accuracy": 0.882,
-            "f1": 0.8593,
-            "roc_auc": 0.9579,
-            "pr_auc_ap": 0.9356
+            "accuracy": 0.8973,
+            "balanced_accuracy": 0.8949,
+            "f1": 0.8739,
+            "roc_auc": 0.962,
+            "pr_auc_ap": 0.9426
           },
           "cv_std": {
-            "accuracy": 0.054,
-            "balanced_accuracy": 0.0511,
-            "f1": 0.0704,
-            "roc_auc": 0.0369,
-            "pr_auc_ap": 0.0703
+            "accuracy": 0.0586,
+            "balanced_accuracy": 0.0592,
+            "f1": 0.0764,
+            "roc_auc": 0.0349,
+            "pr_auc_ap": 0.0641
           },
           "holdout": {
-            "accuracy": 0.8409,
-            "balanced_accuracy": 0.8483,
-            "f1": 0.8205,
-            "roc_auc": 0.9295,
-            "pr_auc_ap": 0.9032
+            "accuracy": 0.8636,
+            "balanced_accuracy": 0.8761,
+            "f1": 0.85,
+            "roc_auc": 0.953,
+            "pr_auc_ap": 0.9351
           },
           "holdout_confusion_tn_fp_fn_tp": {
             "tn": 21,
             "fp": 5,
-            "fn": 2,
-            "tp": 16
+            "fn": 1,
+            "tp": 17
           },
           "holdout_wilson95": [
-            0.7063,
-            0.9207
+            0.7329,
+            0.936
           ],
           "gate_pass": true,
           "seed_pass_rate_5seed": 1.0,

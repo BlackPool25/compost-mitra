@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1
+# CompostMitra frontend — Next.js 14 production image (`next start` on :3000).
+#
+# Port agreement: browsers call the backend DIRECTLY (no in-container proxy),
+# so NEXT_PUBLIC_API_URL must be reachable FROM THE BROWSER. It is baked into
+# the client bundle at build time via ARG (default: compose `app` host port).
+# Change it => rebuild:  docker compose up --build frontend
+# LAN / classroom hosts:  NEXT_PUBLIC_API_URL=http://<host-lan-ip>:3000 docker compose up --build
+
+# ── Stage 1: build the Next.js production bundle ──
+FROM node:24-slim AS builder
+
+WORKDIR /app/frontend
+
+ARG NEXT_PUBLIC_API_URL=http://localhost:3000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_TELEMETRY_DISABLED=1
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+# ── Stage 2: minimal production runner (next start, non-root) ──
+FROM node:24-slim AS final
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app/frontend
+
+# NOTE: no frontend/public/ in this repo — do NOT add a COPY for it
+# (it would fail the build). Re-add if a public/ dir ever appears.
+COPY --from=builder --chown=node:node /app/frontend/package*.json ./
+COPY --from=builder --chown=node:node /app/frontend/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/frontend/.next ./.next
+COPY --from=builder --chown=node:node /app/frontend/next.config.js ./
+
+USER node
+
+EXPOSE 3000
+
+# Node 24 has global fetch — no curl install needed for the healthcheck.
+HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=30s \
+    CMD node -e "fetch('http://localhost:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+
+CMD ["./node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]

@@ -94,6 +94,15 @@ class TestDigitalTwinSimulation:
         assert expected_keys.issubset(set(d.keys()))
 
     def test_plotly_figure_generation(self):
+        # scripts/kinetic_digital_twin.py treats plotly as optional
+        # (go=None fallback); the figure test needs the real thing. Skip
+        # in envs without it — including when a sibling test module has
+        # installed a minimal plotly stub into sys.modules for app.py.
+        go_mod = pytest.importorskip(
+            "plotly.graph_objects", reason="digital-twin figure needs plotly"
+        )
+        if not hasattr(go_mod, "Scatter"):
+            pytest.skip("plotly stub without Scatter (test-fake placeholder)")
         res = simulate_composting_pile(initial_wet_mass_kg=20.0, duration_days=25.0)
         fig = build_digital_twin_figure(res)
 

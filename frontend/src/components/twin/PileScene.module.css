@@ -1,0 +1,19 @@
+﻿.svg { width: 100%; height: auto; display: block; }
+.steam {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: steamUp;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  filter: blur(3px);
+}
+@keyframes steamUp {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: var(--o, 0.3); }
+  100% { transform: translateY(-85px) scale(1.7); opacity: 0; }
+}
+.turn { animation: heave 0.7s var(--ease) infinite; }
+@keyframes heave { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.04) translateY(-4px); } }
+.fork { animation: stab 0.7s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+@keyframes stab { 0%, 100% { transform: translate(46px, 150px) rotate(-10deg); } 50% { transform: translate(60px, 150px) rotate(14deg); } }

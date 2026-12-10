@@ -47,16 +47,27 @@ def _make_fake_streamlit() -> types.ModuleType:
         n = spec if isinstance(spec, int) else len(spec or [1, 2])
         return [_DummyCtx() for _ in range(int(n))]
 
+    def _selectbox(label=None, options=None, index=0, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        try:
+            opts = list(options or [])
+            return opts[int(index or 0)] if opts else None
+        except (TypeError, ValueError, IndexError):
+            return None
+
     mod.set_page_config = lambda *a, **k: None
     mod.markdown = lambda *a, **k: None
     mod.caption = lambda *a, **k: None
+    mod.success = lambda *a, **k: None
     mod.columns = _columns  # type: ignore[attr-defined]
     mod.radio = lambda *a, **k: 1
     mod.multiselect = lambda *a, **k: []
+    mod.selectbox = _selectbox  # type: ignore[attr-defined]
     mod.slider = lambda *a, **k: 5
     mod.number_input = lambda *a, **k: 0.0
     mod.text_input = lambda *a, **k: ""
     mod.data_editor = lambda rows, *a, **k: rows
+    mod.file_uploader = lambda *a, **k: None
+    mod.download_button = lambda *a, **k: None
     mod.button = lambda *a, **k: False
     mod.expander = lambda *a, **k: _DummyCtx()
     mod.plotly_chart = lambda *a, **k: None
@@ -74,6 +85,11 @@ def _make_fake_streamlit() -> types.ModuleType:
 
 def _ensure_app_imported():  # type: ignore[no-untyped-def]
     if "app" in sys.modules:
+        # Sibling test modules (e.g. test_frontend_wiring) may have cached
+        # `app` without registering a fake streamlit; guarantee it exists
+        # so the `sys.modules["streamlit"]` lookup below never KeyErrors.
+        if "streamlit" not in sys.modules:
+            sys.modules["streamlit"] = _make_fake_streamlit()
         return sys.modules["app"]
     sys.modules["streamlit"] = _make_fake_streamlit()
     try:

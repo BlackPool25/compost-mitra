@@ -1,0 +1,11 @@
+.footer { position: relative; background: var(--humus); color: #cdbfa6; margin-top: 40px; padding-top: 64px; }
+.strata { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--humus-2) 0 20%, var(--soil) 20% 40%, var(--clay) 40% 60%, var(--leaf) 60% 80%, var(--sprout) 80% 100%); }
+.grid { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 40px; padding-bottom: 40px; }
+.footer h4 { color: #fff7e6; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.footer a { color: #cdbfa6; text-decoration: none; }
+.footer a:hover { color: var(--lime); }
+.blurb { margin-top: 16px; max-width: 38ch; font-size: 0.92rem; }
+.small { font-size: 0.86rem; }
+.base { border-top: 1px solid #3d2c1f; padding: 20px 24px; font: 0.78rem var(--font-mono); color: #8d7f68; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; gap: 28px; } }

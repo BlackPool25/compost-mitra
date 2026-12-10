@@ -26,7 +26,11 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-import plotly.graph_objects as go
+
+try:
+    import plotly.graph_objects as go
+except ImportError:
+    go = None
 from scipy.integrate import solve_ivp
 
 # Thermodynamic and kinetic constants (Haug 1993, Mason 2006)
@@ -72,6 +76,20 @@ class SimulationResults:
             "cumulative_co2_kg": round(float(self.cumulative_co2_kg[-1]), 2),
             "pathogen_log_reduction": round(float(self.pathogen_log_reduction[-1]), 2),
             "metadata": self.metadata,
+            "trajectory": [
+                {
+                    "day": round(float(d), 1),
+                    "temp_c": round(float(t), 1),
+                    "moist_pct": round(float(m), 1),
+                    "pathogen_reduction": round(float(p), 1),
+                }
+                for d, t, m, p in zip(
+                    self.days[::max(1, len(self.days) // 45)],
+                    self.temperature_c[::max(1, len(self.days) // 45)],
+                    self.moisture_pct[::max(1, len(self.days) // 45)],
+                    self.pathogen_log_reduction[::max(1, len(self.days) // 45)],
+                )
+            ],
         }
 
 
