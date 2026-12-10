@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CompostMitra mark">
+  <circle cx="256" cy="256" r="248" fill="#1F3D2B"/>
+  <circle cx="256" cy="256" r="216" fill="none" stroke="#FFF9EF" stroke-opacity=".14" stroke-width="3"/>
+  <path d="M144 392c34 18 74 27 112 27s78-9 112-27" fill="none" stroke="#B4531A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M256 404V250" fill="none" stroke="#FFF9EF" stroke-width="22" stroke-linecap="round"/>
+  <path d="M256 262c-4-72 34-116 96-124 2 66-34 110-96 124Z" fill="#A8CE8A"/>
+  <path d="M256 288c-6-56-42-88-96-90 2 50 38 84 96 90Z" fill="#C8EBD1"/>
+  <path d="M256 262c22-38 50-62 84-78" fill="none" stroke="#1F3D2B" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M256 288c-18-28-40-46-68-58" fill="none" stroke="#1F3D2B" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="256" cy="238" r="9" fill="#B4531A"/>
+</svg>
