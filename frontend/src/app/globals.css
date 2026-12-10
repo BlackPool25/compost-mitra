@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #FFF9EF;
+    color: #24170E;
+    font-family: var(--f-body), "Mukta", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #C8EBD1;
+    color: #022111;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1F3D2B;
+    outline-offset: 2px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 3D Flip Card utility (matches Stitch template) */
+.flip-scene {
+  perspective: 1200px;
+}
+
+[data-card] {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-card].is-flipped {
+  transform: rotateY(180deg);
+}
+
+[data-card] > article.front,
+[data-card] > article.back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+[data-card] > article.back {
+  transform: rotateY(180deg);
+}
+
+[data-card]:not(.is-flipped) > article.back {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-card].is-flipped > article.front {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Active filter / preset chips & selected table rows */
+button[aria-pressed="true"],
+button.is-active {
+  background-color: #1F3D2B;
+  color: #FFFFFF;
+  border-color: #1F3D2B;
+}
+
+.symptom-tile[aria-pressed="true"] {
+  border-color: #1F3D2B;
+  background-color: #C8EBD1;
+  color: #1F3D2B;
+}
+
+#mix-squeeze .is-active {
+  background-color: #8F6410;
+  color: #FFFFFF;
+  border-color: #8F6410;
+}
+
+tr[aria-selected="true"] > td:first-child {
+  box-shadow: inset 3px 0 0 #B4531A;
+}
+
+tr[aria-selected="true"] {
+  background-color: #F6F0E6;
+}
+
+/* Responsive page horizontal padding helper matching px-page-margin on desktop */
+.cm-px {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .cm-px {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-card] {
+    transition-duration: 0.01ms !important;
+  }
+}

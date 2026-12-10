@@ -209,6 +209,11 @@ def score_pile_monitoring(
 
         X = pd.DataFrame([sensor_dict], columns=FEATURES_SENSOR)
         for name, est in sorted(models.items()):
+            if not hasattr(est, "predict"):
+                continue
+            if name == "ridge_gi":
+                out["predicted_gi_ridge"] = round(float(est.predict(X)[0]), 1)
+                continue
             try:
                 p = float(est.predict_proba(X)[0, 1])
             except Exception:
@@ -260,6 +265,11 @@ def score_blend(
             X = pd.DataFrame([vec], columns=FEATURES_FULL)
 
         for name, est in sorted(models.items()):
+            if not hasattr(est, "predict"):
+                continue
+            if name == "ridge_gi":
+                out["predicted_gi_ridge"] = round(float(est.predict(X)[0]), 1)
+                continue
             try:
                 p = float(est.predict_proba(X)[0, 1])
             except Exception:

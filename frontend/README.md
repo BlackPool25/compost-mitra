@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# CompostMitra Frontend (Placeholder Scaffold)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Minimal Next.js (App Router + TypeScript) placeholder wired to the FastAPI backend in `server.py`.
+No styling, no design system — plain semantic HTML only.
 
-Currently, two official plugins are available:
+## Prerequisites
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Backend (FastAPI) running on `:8000` (see repo root `server.py`).
+- Node 18+ and npm.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
+cp .env.example .env.local   # or set NEXT_PUBLIC_API_URL=http://localhost:8000
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- Frontend: http://localhost:3000
+- Backend health: http://localhost:8000/api/health
+
+## Typecheck / Build
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run build
+npm start
+```
+
+## Routes (all PLACEHOLDER)
+
+| Route        | Backend call            |
+| ------------ | ----------------------- |
+| `/`          | GET /api/health         |
+| `/studio`    | POST /api/blend (+ GET /api/ingredients for key names) |
+| `/pile-twin` | POST /api/digital-twin (defaults 20kg / 58% / 26C / moderate) |
+| `/recipes`   | POST /api/optimize-recipes (sample payload) |
+| `/plants`    | GET /api/plants         |
+| `/library`   | GET /api/ingredients    |
+| `/ready-check` | GET /api/ml/metrics, POST /api/ml/predict |
+| `/impact`    | POST /api/balance-waste (+ carbon placeholder) |

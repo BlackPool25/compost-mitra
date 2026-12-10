@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompostMitra — Single-File Frontend Demo</title>
+<!--
+  Faithful single-file port of frontend/src (React PWA) — same 12 screens,
+  same copy (EN/HI), same localStorage logic, same heuristics.
+  No network calls. Open directly in a browser.
+  Deviations from React app (bug fixes, flagged): 
+    D1 Undo really reverts the last ledger entry (React toast only hid).
+    D2 Impact shows true kg (React floored at max(8.0, kg)).
+-->
+<style>
+:root{
+  --bg:#FBF5EA; --surface:#FFFDF8; --sand:#EADFCB;
+  --text:#3A2218; --muted:#6B5448;
+  --accent:#B5523B; --accent-pressed:#9A4A32; --on-accent:#FFFFFF;
+  --hero:#4A2A1E; --on-hero:#FBF5EA;
+  --ok:#3F6B3A; --ok-bg:#E3EFD8;
+  --caution:#E0A92E; --caution-bg:#F8E7B8; --caution-text:#6B4E0A;
+  --wet:#7A5236; --act:#B3362F;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans Devanagari","Hind",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh}
+h1,h2,h3,.display{font-family:Fraunces,Georgia,"Tiro Devanagari Hindi",serif}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 110px}
+.card{background:var(--surface);border:1px solid var(--sand);border-radius:var(--radius);
+  padding:18px;box-shadow:0 2px 8px rgba(74,42,30,.08);margin-bottom:14px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted);font-size:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:56px;padding:14px 20px;border-radius:var(--radius);border:none;cursor:pointer;
+  background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700}
+.btn:active{transform:scale(.98)}
+.btn:disabled{background:var(--sand);color:var(--muted);cursor:not-allowed}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--sand);min-height:48px;font-size:14px}
+.link{background:none;border:none;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;padding:8px}
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--sand)}
+header.top .inner{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.potface{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:9999px;background:var(--sand);color:var(--text)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--caution-bg);color:var(--caution-text)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
+  border-top:1px solid var(--sand)}
+nav.bottom .inner{max-width:560px;margin:0 auto;display:flex;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1;background:none;border:none;cursor:pointer;font-size:10px;font-weight:700;
+  color:var(--muted);padding:8px 2px;min-height:56px;border-radius:10px}
+nav.bottom button.active{color:var(--accent)}
+nav.bottom .ico{font-size:20px;display:block;margin-bottom:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--surface);border:1px solid var(--sand);border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:10px;min-height:56px}
+.row.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.row.blocked{border-style:dashed;opacity:.85}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid var(--sand);
+  background:var(--bg);font-size:16px;font-weight:700;cursor:pointer}
+.stepper button.plus{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stepper .n{font-weight:800;min-width:20px;text-align:center}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--sand);border-radius:10px;
+  font-size:15px;background:#fff;color:var(--text)}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1px solid var(--sand);border-radius:var(--radius);padding:14px;background:var(--surface);
+  cursor:pointer;text-align:left;min-height:64px}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(58,34,24,.45);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--surface);border:1px solid var(--sand);border-radius:var(--radius);
+  padding:20px;max-width:400px;width:100%}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;z-index:50;max-width:400px;margin:0 auto;
+  background:var(--text);color:var(--bg);border-radius:var(--radius);padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.toast button{background:none;border:none;color:var(--caution);font-weight:800;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--sand);background:var(--surface);border-radius:9999px;
+  padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stage{border:1px solid var(--sand);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+table.spec{width:100%;font-size:12px;border-collapse:collapse}
+table.spec td{padding:6px 4px;border-bottom:1px solid var(--sand)}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--sand)}
+.dots span.on{background:var(--accent)}
+.hero-dark{background:var(--hero);color:var(--on-hero);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.verdict{background:var(--bg);border:2px solid var(--accent);border-radius:var(--radius);
+  padding:16px;text-align:center;box-shadow:2px 2px 0 var(--accent);margin-bottom:14px}
+.footnote{font-size:11px;color:var(--muted);border-top:1px solid var(--sand);margin-top:14px;padding-top:10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="potface" id="hdr-face">◉</div>
+    <div style="flex:1">
+      <div class="display" style="font-weight:800">CompostMitra</div>
+      <div class="muted" style="font-size:11px">Aapka Compost Saathi · Offline</div>
+    </div>
+    <span class="pill ok" id="hdr-net">Offline-ready</span>
+    <button class="link" id="hdr-lang" onclick="toggleLang()">हिंदी</button>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<nav class="bottom" id="bottomnav" style="display:none">
+  <div class="inner">
+    <button data-tab="home" onclick="go('home')"><span class="ico">⌂</span><span data-l="Home|होम">Home</span></button>
+    <button data-tab="pile" onclick="go('pile')"><span class="ico">◫</span><span data-l="Journey|यात्रा">Journey</span></button>
+    <button data-tab="add" onclick="go('add')" style="color:var(--accent)"><span class="ico" style="font-size:26px">⊕</span><span data-l="Add|डालें">Add</span></button>
+    <button data-tab="doctor" onclick="go('doctor')"><span class="ico">✚</span><span data-l="Doctor|डॉक्टर">Doctor</span></button>
+    <button data-tab="more" onclick="go('more')"><span class="ico">⋯</span><span data-l="More|और">More</span></button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+/* ============ DATA (mirrors frontend/src/data) ============ */
+const KITCHEN_ITEMS=[
+ {id:"sabzi_chilke",name:"Veggie Peels",hi:"सब्ज़ी छिलके",cat:"green",unit:"caddy",unitLabel:"1 dabba ~1 kg"},
+ {id:"chai_patti",name:"Tea Leaves",hi:"चाय पत्ती",cat:"green",unit:"filter",unitLabel:"1 filter"},
+ {id:"banana_peel",name:"Banana Peels",hi:"केले के छिलके",cat:"green",unit:"caddy",unitLabel:"1 dabba"},
+ {id:"onion_garlic",name:"Onion/Garlic Peels",hi:"प्याज़/लहसुन छिलके",cat:"green",unit:"plate",unitLabel:"1 plate"},
+ {id:"cooked_rice",name:"Cooked Rice/Roti",hi:"पका चावल/रोटी",cat:"green",unit:"plate",unitLabel:"1 plate (dry, non-oily)"},
+ {id:"fruit_scraps",name:"Fruit Scraps",hi:"फलों के छिलके",cat:"green",unit:"caddy",unitLabel:"1 dabba"},
+ {id:"sukhe_patte",name:"Dry Leaves",hi:"सूखे पत्ते",cat:"brown",unit:"handful",unitLabel:"1 mutthi"},
+ {id:"coco_peat",name:"Coco-peat",hi:"कोको-पीट",cat:"brown",unit:"handful",unitLabel:"1 mutthi"},
+ {id:"cardboard",name:"Cardboard Shreds",hi:"गत्ते के टुकड़े",cat:"brown",unit:"handful",unitLabel:"1 mutthi"},
+ {id:"sawdust",name:"Sawdust",hi:"बुरादा",cat:"brown",unit:"handful",unitLabel:"1 mutthi"},
+ {id:"milk_items",name:"Milk/Curd",hi:"दूध/दही",cat:"blocked",unit:"caddy",unitLabel:"Do not add",why:"Dairy turns rancid, attracts maggots and rats to balcony bins. Keep in municipal wet waste."},
+ {id:"oily_food",name:"Oily Food",hi:"तेल वाला खाना",cat:"blocked",unit:"caddy",unitLabel:"Do not add",why:"Oil coats scraps and suffocates aerobic microbes; pile turns anaerobic and stinks."},
+ {id:"meat_items",name:"Meat/Eggs",hi:"मांस/अंडे",cat:"blocked",unit:"caddy",unitLabel:"Do not add",why:"Meat causes maggot flare-ups and foul odour in small home matkas."}
+];
+const SYMPTOMS=[
+ {id:"smell_ammonia",cat:"smell",title:"Sharp ammonia smell",hi:"तेज़ अमोनिया बदबू",cause:"Too many fresh greens, not enough dry browns; nitrogen escaping as ammonia.",action:"Turn the pile + add 3 handfuls of dry leaves or cardboard.",steps:["Lift bottom muck to the top with a stick for air.","Sprinkle 3 handfuls of shredded dry cardboard over wet zones.","Cap with 1-inch dry cocopeat blanket to trap odour."],tip:"Next time, cover every caddy of greens with 2 handfuls of browns immediately."},
+ {id:"smell_rotten",cat:"smell",title:"Rotten-egg smell",hi:"सड़े अंडे जैसी बदबू",cause:"Water filled the air pores; anaerobic bacteria making hydrogen sulphide.",action:"Unblock drain holes + lift matka onto bricks + turn.",steps:["Poke drain holes clear with a skewer.","Lift the pot onto bricks for airflow underneath.","Mix in 2 handfuls of dry browns."],tip:"If leachate tray overflows, empty it every 2 days in monsoon."},
+ {id:"pests_flies",cat:"pests",title:"Fruit flies cloud",hi:"फल-मक्खियों का झुंड",cause:"Fresh sweet scraps left exposed on top; flies laid eggs.",action:"Cover everything with a 1-inch blanket of dry cocopeat or soil.",steps:["Bury all exposed scraps 2 inches deep.","Spread the dry blanket evenly, no gaps.","Keep the lid shut for 2 days."],tip:"Always bury fruit scraps the same day you add them."},
+ {id:"pests_maggots",cat:"pests",title:"Maggots visible",hi:"कीड़े दिख रहे हैं",cause:"Exposed cooked food or blocked items (meat/dairy) in the pile.",action:"Remove any meat/dairy bits + bury with dry soil + add browns.",steps:["Pick out meat/dairy pieces into municipal waste.","Cover with 2 inches of dry soil.","Add 2 handfuls of dry leaves and turn lightly."],tip:"Never add meat, fish, or oily curry to a balcony matka."},
+ {id:"temp_cold",cat:"temp",title:"Pile is cold and sitting",hi:"ढेर ठंडा पड़ा है",cause:"Too dry or too small to hold heat; microbes sleeping.",action:"Add 1 mug warm water + 1 handful tea leaves, turn inward.",steps:["Sprinkle 1 mug of warm water evenly.","Mix in 1 handful of fresh nitrogen (tea leaves/peels).","Heap to the centre so heat is trapped."],tip:"A new pile needs 3–4 days before it warms up — normal."},
+ {id:"moist_sludge",cat:"moisture",title:"Soggy sludge at bottom",hi:"नीचे गीला कीचड़",cause:"Excess water pooled; drainage blocked.",action:"Drain fully + mix 3 handfuls of dry cardboard through the sludge.",steps:["Tilt and drain all free liquid.","Break sludge clumps with a stick.","Work dry cardboard through the whole mass."],tip:"Do the squeeze test weekly: 1 drop only, like a wrung sponge."}
+];
+const PLANTS=[
+ {id:"tomato",name:"Tomato",hi:"टमाटर",fam:"Solanaceae · heavy feeder",pot:"12-inch pot",sun:6,dose:2,note:"Top-dress at flowering; mulch to keep fruit off soil.",pcap:""},
+ {id:"tulsi",name:"Tulsi",hi:"तुलसी",fam:"Lamiaceae · light feeder",pot:"8-inch pot",sun:5,dose:1,note:"Light monthly feeding; pinch flowers to keep leaves coming.",pcap:""},
+ {id:"chilli",name:"Chilli",hi:"मिर्च",fam:"Solanaceae · medium feeder",pot:"10-inch pot",sun:6,dose:2,note:"Feed at first flowering; avoid waterlogging.",pcap:""},
+ {id:"spinach",name:"Spinach",hi:"पालक",fam:"Amaranthaceae · leafy",pot:"6-inch deep tray",sun:4,dose:2,note:"Nitrogen-hungry; feed lightly every 3 weeks.",pcap:""},
+ {id:"rose",name:"Rose",hi:"गुलाब",fam:"Rosaceae · heavy feeder",pot:"14-inch pot",sun:6,dose:3,note:"Feed monthly in growing season; prune spent blooms.",pcap:"High-phosphorus mixes capped for roses."},
+ {id:"coriander",name:"Coriander",hi:"धनिया",fam:"Apiaceae · light feeder",pot:"6-inch pot",sun:4,dose:1,note:"Sow successionally; light feeding only.",pcap:""},
+ {id:"mint",name:"Mint",hi:"पुदीना",cat2:"",fam:"Lamiaceae · spreader",pot:"8-inch pot",sun:4,dose:1,note:"Keep contained; trims double as green inputs.",pcap:""},
+ {id:"money_plant",name:"Money Plant",hi:"मनी प्लांट",fam:"Araceae · very light",pot:"4-inch pot",sun:3,dose:1,note:"Barely needs feeding; a little twice a year.",pcap:""}
+];
+const STAGES=[
+ {n:"1–3 · Warm-up",d:"Mesophilic microbes wake up; pile warms toward 40°C."},
+ {n:"4–18 · Thermophilic",d:"50–60°C core; weed seeds and pathogens decline."},
+ {n:"19–32 · Cooling",d:"Fungi move in; pile darkens and smells earthy."},
+ {n:"33–45 · Curing",d:"Humus stabilises; ready only after the seed test passes."}
+];
+/* ============ STATE ============ */
+const PKEY="compostmitra_active_pile";
+function defPile(){return{id:"pile_default_1",name:"Balcony Matka #1",size:"matka",
+ startDate:new Date(Date.now()-12*864e5).toISOString(),dayCount:12,maturityPercent:42,
+ state:"healthy",temperatureC:54,lastTurnDay:7,nextTurnDay:14,totalWasteKg:6.2,
+ history:[
+  {id:"h1",date:new Date(Date.now()-5*864e5).toLocaleDateString(),greens:1,browns:2,note:"Sabzi chilke + Chai patti",done:"Added 2 mutthi dry leaves"},
+  {id:"h2",date:new Date(Date.now()-12*864e5).toLocaleDateString(),greens:1.5,browns:3,note:"Initial Matka Layering",done:"Base coco-peat bed + kitchen scraps"}]};}
+function getPile(){try{const r=localStorage.getItem(PKEY);if(!r){const d=defPile();localStorage.setItem(PKEY,JSON.stringify(d));return d;}return JSON.parse(r);}catch(e){return defPile();}}
+function savePile(p){try{localStorage.setItem(PKEY,JSON.stringify(p));}catch(e){}}
+let S={lang:localStorage.getItem("cm_lang")||"en",
+ onboard:!localStorage.getItem("cm_onboard"),
+ setup:false, tab:"home", slide:0,
+ counts:{sabzi_chilke:1,chai_patti:0}, result:null, lastUndo:null,
+ symptom:null, helped:false, seeds:9, plant:0, vigor:"thriving",
+ pileName:"Balcony Matka #1", pileSize:"matka", science:false};
+const app=document.getElementById("app");
+const HI=()=>S.lang==="hi";
+const T=(en,hi)=>HI()?hi:en;
+function toggleLang(){S.lang=HI()?"en":"hi";localStorage.setItem("cm_lang",S.lang);
+ document.getElementById("hdr-lang").textContent=HI()?"English":"हिंदी";render();}
+function go(tab){S.tab=tab;if(tab==="add"&&!S.result){}if(tab!=="add"){S.result=S.result;}render();
+ document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));}
+function mitraMsg(p){
+ if(p.state==="act_now"||p.state==="too_wet")return{tone:"sniffing",msg:"Thoda dhyan chahiye: bin mein moisture ya hawa check karein."};
+ if(p.dayCount>=40)return{tone:"proud",msg:"Aapka compost lagbhag taiyaar hai! Khushboo mitti jaisi ho gayi."};
+ if(p.dayCount>=4&&p.dayCount<=18)return{tone:"sweating",msg:"Pile garam ho gaya hai! Microbes tezi se kaam kar rahe hain. Bahut badhiya."};
+ if(p.state==="cold_sleeping")return{tone:"sleepy",msg:"Pile aaram se so raha hai. Thoda paani ya sabzi chilke chahiye."};
+ return{tone:"calm",msg:"Sab theek chal raha hai. Roz ki tarah thoda sukha daalte rahein."};}
+const FACES={calm:"calm",sweating:"sweating",sleepy:"sleepy",sniffing:"sniffing",proud:"proud",resting:"resting"};
+function potSVG(pct,day,state,temp){
+ const colors={too_wet:"#7A5236",needs_browns:"#E0A92E",act_now:"#B3362F",cold_sleeping:"#6B5448",healthy:"#B5523B"};
+ const c=colors[state]||"#B5523B";
+ const fill=Math.max(6,Math.min(88,pct*0.78));
+ return `<svg viewBox="0 0 120 130" style="width:150px;height:auto" role="img" aria-label="Pile ${pct} percent matured">
+  <defs><clipPath id="mc${day}"><path d="M25 30 Q25 110 60 115 Q95 110 95 30 L85 22 L35 22 Z"/></clipPath></defs>
+  <rect x="25" y="${120-fill}" width="70" height="${fill}" fill="${c}" clip-path="url(#mc${day})" opacity="0.85"/>
+  <path d="M25 30 Q25 110 60 115 Q95 110 95 30 L85 22 L35 22 Z" fill="none" stroke="#3A2218" stroke-width="3"/>
+  <rect x="30" y="18" width="60" height="8" rx="4" fill="#3A2218"/>
+  <text x="60" y="68" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFDF8">${pct}%</text>
+  <text x="60" y="126" text-anchor="middle" font-size="10" fill="#6B5448">Day ${day} · ${temp}°C</text></svg>`;}
+/* ============ VIEWS ============ */
+function vWelcome(){
+ const slides=[
+  {t:T("Handfuls, not grams","मुट्ठी, ग्राम नहीं"),d:T("No kitchen scale, no smell. Measure in caddies and handfuls.","बिना तराज़ू, बिना बदबू। डब्बे और मुट्ठी में नापें।")},
+  {t:T("30 seconds a day","रोज़ सिर्फ़ 30 सेकंड"),d:T("Log scraps, get one clear step, get on with your day.","कचरा दर्ज करें, एक साफ़ कदम पाएं।")},
+  {t:T("Black gold in 45 days","45 दिन में काली सोना-खाद"),d:T("Turn reminders, a clinic for bad smells, and a seed test before harvest.","पलटने की याद, बदबू का इलाज, और कटाई से पहले बीज-परीक्षण।")}];
+ const s=slides[S.slide];
+ return `<div class="card" style="text-align:center;padding:32px 20px">
+  <div class="potface" style="width:72px;height:72px;font-size:40px;margin:0 auto 12px">◉</div>
+  <div class="eyebrow">${T("Welcome to CompostMitra","कम्पोस्टमित्र में स्वागत")}</div>
+  <h2 style="margin:8px 0">${s.t}</h2><p class="muted">${s.d}</p>
+  <div class="dots">${slides.map((_,i)=>`<span class="${i===S.slide?"on":""}"></span>`).join("")}</div>
+  <button class="btn" onclick="wNext()">${S.slide<2?T("Next","आगे"):T("Start My First Pile","पहला ढेर शुरू करें")}</button>
+  <button class="link" onclick="wSkip()">${T("Skip","छोड़ें")}</button></div>`;}
+function vSetup(){
+ const opts=[["matka","Matka / Kambha 15–20L"],["bucket","Bucket 20L"],["drum","Drum 40–60L"],["bed","Bed 100L+"]];
+ return `<div class="card"><div class="eyebrow">${T("New pile","नया ढेर")}</div>
+  <h2 style="margin:6px 0">${T("Name your pile","ढेर का नाम रखें")}</h2>
+  <input type="text" id="pname" value="${S.pileName}" oninput="S.pileName=this.value">
+  <h3 style="margin:16px 0 8px">${T("Container","बर्तन")}</h3>
+  <div class="optgrid">${opts.map(o=>`<button class="opt ${S.pileSize===o[0]?"sel":""}" onclick="S.pileSize='${o[0]}';render()"><b>${o[1]}</b></button>`).join("")}</div>
+  <div style="margin-top:16px"><button class="btn" onclick="doSetup()">${T("Create Pile & Start","ढेर बनाएं और शुरू करें")}</button></div></div>`;}
+function vHome(p){
+ const m=mitraMsg(p);
+ return `
+ <div class="card"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+   <div>${potSVG(p.maturityPercent,p.dayCount,p.state,p.temperatureC||"—")}</div>
+   <div style="flex:1;min-width:180px"><span class="pill">Mitra · ${m.tone}</span>
+    <p class="display" style="font-size:18px;font-weight:700">“${m.msg}”</p>
+    <p class="muted">${T("Diverted so far:","अब तक बचाया:")} ${p.totalWasteKg} kg</p></div></div></div>
+ <div class="card"><div class="eyebrow">✦ ${T("Today's One Step","आज का काम")} · 30 sec</div>
+  <h3 style="font-size:20px;margin:6px 0">${T("Add 2 handfuls of dry leaves","2 मुट्ठी सूखे पत्ते डालें")}</h3>
+  <p class="muted">${T("Cover today's fresh scraps with a brown blanket to lock moisture and stop fruit flies.","ताज़ा छिलकों पर सूखे पत्तों की चादर बिछाएं।")}</p>
+  <button class="btn" onclick="go('add')">${T("Log Scraps (Add Today)","कचरा डालें")} →</button></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <button class="btn-ghost btn" onclick="go('pile')" style="font-size:13px">${T("Next Turning: Day","अगला पलटना: दिन")} ${p.nextTurnDay}</button>
+  <button class="btn-ghost btn" onclick="go('doctor')" style="font-size:13px">${T("Bin feeling off? Doctor","परेशानी? डॉक्टर")}</button></div>`;}
+function vAdd(){
+ return `<button class="link" onclick="go('home')">← ${T("Back","वापस")}</button>
+ <h2>${T("What scraps do you have today?","आज क्या है आपके पास?")}</h2>
+ <p class="muted">${T("Select kitchen volumes. No gram scale required.","बर्तन के हिसाब से चुनें, तोलने की ज़रूरत नहीं।")}</p>
+ ${KITCHEN_ITEMS.map(it=>{const c=S.counts[it.id]||0;const blocked=it.cat==="blocked";
+  return `<div class="row ${c>0&&!blocked?"sel":""} ${blocked?"blocked":""}">
+   <div><b style="font-size:14px">${HI()?it.hi:it.name}</b>${blocked?' <span class="pill">Do not add</span>':""}
+    <div class="muted">${it.unitLabel}</div></div>
+   ${blocked?`<button class="link" onclick='blockedInfo("${it.id}")'>Why?</button>`:
+   `<div class="stepper">${c>0?`<button onclick="step('${it.id}',-1)">−</button><span class="n">${c}</span>`:""}<button class="plus" onclick="step('${it.id}',1)">+</button></div>`}</div>`;}).join("")}
+ <div id="modal"></div>
+ <button class="btn" id="calcbtn" onclick="calc()" ${Object.values(S.counts).some(v=>v>0)?"":"disabled"}>${T("Calculate Browns Balance","संतुलन देखें")} →</button>`;}
+function vResult(){
+ const r=S.result;
+ return `<button class="link" onclick="S.result=null;go('add')">← ${T("Change items","बदलाव करें")}</button>
+ <div class="card" style="text-align:center">
+  <span class="pill">${T("Today's Exact Recipe","आज का सटीक अनुपात")}</span>
+  <h2 style="font-size:24px">${T("Add","डालें")} ${r.need} ${T("handfuls of dry leaves","मुट्ठी सूखे पत्ते")}</h2>
+  <p class="muted">${T("Keeps carbon balanced near 30:1. Cover scraps fully.","कार्बन 30:1 पर रहेगा। छिलकों को पूरी तरह ढकें।")}</p>
+  <div class="row" style="text-align:left"><div><b style="font-size:12px">${T("Items recorded:","डाला गया कचरा:")}</b>
+   <div class="chips" style="margin-top:6px">${r.items.map(i=>`<span class="pill">${i.c}x ${HI()?i.hi:i.n}</span>`).join("")}</div></div></div>
+  <div class="row" style="text-align:left;background:var(--ok-bg)"><div>
+   <b style="font-size:12px;color:var(--ok)">${T("The Squeeze Test","दबाने का नियम")}</b>
+   <div style="font-size:12px">${T("Pile should feel like a wrung-out sponge. Only 1 drop on squeezing.","मुट्ठी में दबाने पर बस 1 बूंद निकले — निचोड़े स्पंज जैसा।")}</div></div></div>
+ </div>
+ <button class="btn" id="logbtn" onclick="markAdded()">${T("Mark Added & Log to Pile","डाल दिया, दर्ज करें")}</button>
+ <div id="toast"></div>`;}
+function vDoctor(){
+ const cats=[["smell","Smell","बदबू"],["pests","Pests","कीड़े"],["temp","Cold","ठंडा"],["moisture","Moisture","नमी"]];
+ return `<h2>${T("Bin Doctor","बिन डॉक्टर")}</h2>
+ <p class="muted">${T("Koi baat nahi. Batao kya ho raha hai?","कोई बात नहीं। बताओ क्या हो रहा है?")}</p>
+ ${cats.map(c=>`<div class="eyebrow" style="margin:12px 0 6px">${T(c[1],c[2])}</div>`+
+  SYMPTOMS.filter(s=>s.cat===c[0]).map(s=>`<div class="row"><div><b>${T(s.title,s.hi)}</b></div><button class="link" onclick="diag('${s.id}')">→</button></div>`).join("")).join("")}`;}
+function vDiag(){
+ const s=S.symptom;
+ return `<button class="link" onclick="S.symptom=null;S.helped=false;render()">← ${T("Back","वापस")}</button>
+ <div class="card"><span class="pill ok">${T("Mitra's Remedy","मित्र का इलाज")}</span>
+  <h2 style="font-size:20px">${T(s.title,s.hi)}</h2>
+  <p class="muted">${T("Don't worry — completely normal. One fix below.","घबराएं नहीं — बिल्कुल सामान्य है। नीचे एक उपाय।")}</p>
+  <div class="row"><div><b style="font-size:12px">${T("Root cause","मूल कारण")}</b><div style="font-size:13px">${s.cause}</div></div></div>
+  <div class="verdict"><div class="eyebrow">${T("Do this one thing","बस यही एक काम करें")}</div>
+   <div class="display" style="font-size:19px;font-weight:800">${s.action}</div></div>
+  ${s.steps.map((st,i)=>`<div class="row"><div><b>${i+1}.</b> <span style="font-size:13px">${st}</span></div></div>`).join("")}
+  <div class="row"><div><b style="font-size:12px">${T("Next time","अगली बार")}</b><div style="font-size:13px">${s.tip}</div></div></div>
+  <button class="btn" id="didbtn" onclick="didThis()">${S.helped?T("✓ Logged — recheck in 48h","✓ दर्ज — 48 घंटे में देखें"):T("I did this","मैंने कर दिया")}</button></div>`;}
+function vJourney(p){
+ const cur=p.dayCount>=33?3:p.dayCount>=19?2:p.dayCount>=4?1:0;
+ return `<div class="card"><div class="eyebrow">◫ ${T("45-Day Ledger","45-दिन का ब्यौरा")}</div>
+  <h2>Day ${p.dayCount} of 45 · ${p.maturityPercent}%</h2>
+  <p class="muted">${T("Next turning: Day","अगला पलटना: दिन")} ${p.nextTurnDay} (${p.nextTurnDay-p.dayCount} ${T("days left","दिन बाकी")})</p>
+  <button class="btn" onclick="turnPile()">${T("Mark Turned Today","आज पलट दिया")}</button></div>
+ ${STAGES.map((s,i)=>`<div class="stage"><b style="font-size:13px">${s.n}</b>
+  <span class="pill ${i<cur?"ok":i===cur?"warn":""}" style="margin-left:6px">${i<cur?T("Done","पूरा"):i===cur?T("Active","चालू"):T("Ahead","आगे")}</span>
+  <div class="muted">${s.d}</div></div>`).join("")}
+ <button class="btn-ghost btn" onclick="S.tab='harvest';render()">${T("Check harvest readiness (seed test)","कटाई की तैयारी जांचें")} →</button>`;}
+function vHarvest(){
+ const ok=S.seeds>=8;
+ return `<button class="link" onclick="S.tab='pile';render()">← ${T("Back","वापस")}</button>
+ <div class="card"><span class="pill">GI ≥ 80% · ${T("bioassay","जैव-परीक्षण")}</span>
+  <h2>${T("48-Hour Seed Test","48-घंटे बीज परीक्षण")}</h2>
+  <p class="muted">${T("10 mustard/methi seeds on wet tissue + compost-water drops. Count sprouts at 48h. 8+ means root-safe.","गीले टिशू पर 10 सरसों/मेथी बीज + खाद-पानी। 48 घंटे में गिनें। 8+ यानी जड़-सुरक्षित।")}</p>
+  <div class="row"><b>${T("Sprouted (of 10)","अंकुरित (10 में से)")}</b>
+   <div class="stepper"><button onclick="S.seeds=Math.max(0,S.seeds-1);render()">−</button><span class="n">${S.seeds}</span><button class="plus" onclick="S.seeds=Math.min(10,S.seeds+1);render()">+</button></div></div>
+  <div class="verdict" style="${ok?"":"border-color:var(--kiln);box-shadow:2px 2px 0 var(--kiln)"}">
+   <b>${ok?T("Home check passed — top-dress a little, watch a week.","जांच पास — थोड़ी खाद डालें, एक हफ़्ता देखें।"):T("Not yet — rest 7 days, re-test.","अभी नहीं — 7 दिन आराम, फिर जांचें।")}</b></div>
+  <button class="btn" onclick="S.tab='plants';render()">${T("View Dosing Guide","खुराक गाइड देखें")} →</button>
+  <div class="footnote">Supplement, builds soil — not fertilizer replacement.</div></div>`;}
+function vPlants(){
+ const pl=PLANTS[S.plant];
+ return `<h2>${T("Plants & Dosing","पौधे और खुराक")}</h2>
+ <div class="chips" style="margin-bottom:12px">${PLANTS.map((p,i)=>`<button class="chip ${i===S.plant?"sel":""}" onclick="S.plant=${i};render()">${HI()?p.hi:p.name}</button>`).join("")}</div>
+ <div class="card"><div class="eyebrow">${pl.fam} · ${pl.pot} · ☀ ${pl.sun}h</div>
+  <h2 style="font-size:26px">${pl.dose} ${T("handfuls / month","मुट्ठी / माह")}</h2>
+  <p style="font-size:13px">${pl.note}</p>
+  ${pl.pcap?`<div class="row" style="border-color:var(--caution)"><div style="font-size:12px">⚠ ${pl.pcap}</div></div>`:""}
+  <b style="font-size:12px">${T("Plant vigor","पौधे की हालत")}</b>
+  <div class="chips" style="margin-top:6px">${["thriving","moderate","struggling"].map(v=>`<button class="chip ${S.vigor===v?"sel":""}" onclick="S.vigor='${v}';render()">${v==="thriving"?"🟢":v==="moderate"?"🟡":"🔴"} ${v}</button>`).join("")}</div>
+  <div class="footnote">Supplement, builds soil — not fertilizer replacement.</div></div>`;}
+function vImpact(p){
+ const w=p.totalWasteKg, rs=Math.round(w*22.5), co=(w*1.22).toFixed(1);
+ return `<h2>🌍 ${T("Impact","प्रभाव")}</h2>
+ <div class="card" style="text-align:center"><div class="eyebrow">kg diverted</div><h2 style="font-size:34px">${w} kg</h2></div>
+ <div class="card" style="text-align:center"><div class="eyebrow">₹ saved (nursery avg)</div><h2 style="font-size:34px">₹${rs}</h2></div>
+ <div class="card" style="text-align:center"><div class="eyebrow">CO₂e avoided (EPA factor)</div><h2 style="font-size:34px">${co} kg</h2>
+  <div class="footnote">Rough guidebook estimates (sanity check, not proof) — statistical association only.</div></div>
+ <button class="btn-ghost btn" onclick="exportJSON()">⬇ ${T("Export backup (JSON)","बैकअप डाउनलोड करें")}</button>`;}
+function vMore(p){
+ return `<h2>⋯ ${T("More","और")}</h2>
+ <div class="row"><b>${T("Plants & dosing","पौधे और खुराक")}</b><button class="link" onclick="S.tab='plants';render()">→</button></div>
+ <div class="row"><b>${T("Climate & savings","जलवायु और बचत")}</b><button class="link" onclick="S.tab='impact';render()">→</button></div>
+ <div class="row"><b>${T("Scientific grounding","वैज्ञानिक आधार")}</b><button class="link" onclick="S.science=true;render()">${T("Read","पढ़ें")}</button></div>
+ <div class="row"><b>${T("Language","भाषा")}</b><button class="link" onclick="toggleLang()">${HI()?"English":"हिंदी"}</button></div>
+ <div class="row"><b>${T("Start new pile","नया ढेर शुरू करें")}</b><button class="link" onclick="S.setup=true;S.onboard=false;render()">→</button></div>
+ ${S.science?`<div class="modal"><div class="box"><h3>Scientific grounding</h3>
+  <p style="font-size:13px">Zero synthetic training rows. Hafsa 452 + Mullick batches + Zhang sanity set. Cornell 30:1 (28–32 gate). GroupKFold by batch. Zucconi GI ≥ 80% harvest rule. Tier: T1 REAL | LIT calc | D1 proxy.</p>
+  <button class="btn" onclick="S.science=false;render()">${T("Close","बंद करें")}</button></div></div>`:""}`;}
+/* ============ ACTIONS ============ */
+function wNext(){if(S.slide<2){S.slide++;render();}else{S.onboard=false;S.setup=true;render();}}
+function wSkip(){localStorage.setItem("cm_onboard","1");S.onboard=false;S.setup=true;render();}
+function doSetup(){const p={id:"pile_"+Date.now(),name:S.pileName||"Naya Matka",size:S.pileSize,
+ startDate:new Date().toISOString(),dayCount:1,maturityPercent:5,state:"healthy",temperatureC:28,
+ lastTurnDay:0,nextTurnDay:7,totalWasteKg:0,history:[]};
+ savePile(p);localStorage.setItem("cm_onboard","1");S.setup=false;S.onboard=false;S.tab="home";render();syncNav();}
+function step(id,d){S.counts[id]=Math.max(0,(S.counts[id]||0)+d);render();}
+function blockedInfo(id){const it=KITCHEN_ITEMS.find(k=>k.id===id);
+ document.getElementById("modal").innerHTML=`<div class="modal"><div class="box"><h3>${T("Why avoid this?","यह क्यों नहीं?")}</h3><p style="font-size:13px">${it.why}</p><button class="btn" onclick="render()">${T("Understood","समझ गया")}</button></div></div>`;}
+function calc(){
+ const items=KITCHEN_ITEMS.filter(k=>(S.counts[k.id]||0)>0&&k.cat!=="blocked")
+  .map(k=>({n:k.name,hi:k.hinglishName||k.hi,c:S.counts[k.id],u:k.unit}));
+ let caddy=0;items.forEach(i=>{caddy+=i.u==="caddy"?i.c:i.u==="filter"?i.c*0.3:i.c*0.4;});
+ S.result={need:Math.max(1,Math.round(caddy*2)),items,caddy};S.tab="add";render();}
+function markAdded(){
+ const r=S.result,p=getPile();
+ const addedKg=Number((r.caddy*0.9+r.need*0.05).toFixed(1));
+ S.lastUndo={entryId:"log_"+Date.now(),addedKg,prevMat:p.maturityPercent};
+ p.history.unshift({id:S.lastUndo.entryId,date:new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"}),
+  greens:Number(r.caddy.toFixed(1)),browns:r.need,note:HI()?"Kitchen scraps":"Kitchen scraps",done:`Added ${r.need} mutthi browns`});
+ p.totalWasteKg=Number((p.totalWasteKg+addedKg).toFixed(1));
+ p.maturityPercent=Math.min(95,p.maturityPercent+3);savePile(p);
+ document.getElementById("toast").innerHTML=`<div class="toast"><span>${T("Added to active pile","ढेर में दर्ज")}</span><button onclick="undoAdd()">↩ Undo</button></div>`;
+ setTimeout(()=>{S.result=null;S.counts={sabzi_chilke:1,chai_patti:0};S.tab="home";render();syncNav();},1600);}
+function undoAdd(){const p=getPile(),u=S.lastUndo;if(!u)return;
+ p.history=p.history.filter(h=>h.id!==u.entryId);
+ p.totalWasteKg=Math.max(0,Number((p.totalWasteKg-u.addedKg).toFixed(1)));
+ p.maturityPercent=u.prevMat;savePile(p);S.lastUndo=null;S.result=null;S.tab="home";render();syncNav();}
+function diag(id){S.symptom=SYMPTOMS.find(s=>s.id===id);S.helped=false;render();}
+function didThis(){S.helped=true;
+ const p=getPile();p.history.unshift({id:"clinic_"+Date.now(),date:new Date().toLocaleDateString(),
+  greens:0,browns:0,note:S.symptom.title,done:"Clinic remedy followed — recheck in 48h"});savePile(p);render();}
+function turnPile(){const p=getPile();p.lastTurnDay=p.dayCount;p.nextTurnDay=p.dayCount+7;
+ p.maturityPercent=Math.min(100,p.maturityPercent+8);savePile(p);render();}
+function exportJSON(){const p=getPile();
+ const data={pile:p.id,day:p.dayCount,waste_kg:p.totalWasteKg,rupees:Math.round(p.totalWasteKg*22.5),
+  co2e_kg:Number((p.totalWasteKg*1.22).toFixed(1)),entries:p.history.length,date:new Date().toISOString()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download=`compostmitra_${p.id}_backup.json`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);}
+/* ============ RENDER ============ */
+function syncNav(){document.getElementById("bottomnav").style.display=
+  (S.onboard||S.setup)?"none":"block";
+ document.querySelectorAll("nav.bottom button").forEach(b=>
+  b.classList.toggle("active",["home","pile","add","doctor","more"].includes(S.tab)&&b.dataset.tab===S.tab));}
+function render(){
+ document.getElementById("hdr-lang").textContent=HI()?"English":"हिंदी";
+ const p=getPile();let h="";
+ if(S.onboard)h=vWelcome();
+ else if(S.setup)h=vSetup();
+ else if(S.tab==="home")h=vHome(p);
+ else if(S.tab==="add")h=S.result?vResult():vAdd();
+ else if(S.tab==="doctor")h=S.symptom?vDiag():vDoctor();
+ else if(S.tab==="pile")h=vJourney(p);
+ else if(S.tab==="harvest")h=vHarvest();
+ else if(S.tab==="plants")h=vPlants();
+ else if(S.tab==="impact")h=vImpact(p);
+ else h=vMore(p);
+ app.innerHTML=h;syncNav();window.scrollTo(0,0);}
+document.getElementById("hdr-lang").textContent=HI()?"English":"हिंदी";
+render();
+</script>
+</body>
+</html>

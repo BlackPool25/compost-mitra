@@ -47,3 +47,19 @@ Thumbs.db
 .idea/
 usb_backup/*.PDF
 usb_backup/*.HTM
+
+# Next.js production work: local-only / generated / bulky artefacts (keep out of PR)
+prompt/
+tmp/
+frontend/tmp/
+.commandcode/
+.omo/
+.playwright-mcp/
+COMPOST_MITRA_FULL_OVERVIEW.md
+*.log
+.pytest_cache/
+__pycache__/
+build*.log
+
+# ...but the example env file is safe to share (no secrets, placeholder URL only)
+!frontend/.env.example

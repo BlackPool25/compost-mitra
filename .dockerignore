@@ -7,10 +7,13 @@
 # - notebooks/eda.ipynb excluded: dev-only, 16K + kernel metadata.
 # - data/raw/ (1.5M) + data/quarantine/ excluded: runtime uses data/clean.
 # - .venv/ (1.6G!) excluded: image carries /opt/venv built from requirements.
+# - tmp/ excluded: manual scratch (playwright probes, screenshots, logs,
+#   synopsis drafts) — never shipped, never collected by pytest in-image.
 data/raw/
 data/quarantine/
 notebooks/
 reports/
+tmp/
 .venv/
 usb_backup/
 .git/
@@ -20,3 +23,5 @@ __pycache__/
 .ruff_cache/
 frontend/node_modules/
 frontend/dist/
+frontend/.next/
+frontend/tmp/

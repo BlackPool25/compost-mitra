@@ -1,0 +1,34 @@
+.wrap { margin: 0; }
+.jar {
+  position: relative;
+  height: 190px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px 14px 26px 26px;
+  background: var(--paper-2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stack { display: flex; flex-direction: column-reverse; height: 100%; }
+.layer {
+  flex-basis: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: #fff;
+  font: 600 0.74rem var(--font-body);
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 2px solid rgba(255, 255, 255, 0.35);
+  transition: flex-grow 0.7s var(--ease);
+  animation: fade-up 0.5s var(--ease) both;
+}
+.layer span { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); overflow: hidden; text-overflow: ellipsis; }
+.empty {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px;
+  color: var(--ink-3); font-size: 0.85rem;
+}
+.cap { margin-top: 12px; }
+.split { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--line); margin-bottom: 6px; }
+.split div { transition: width 0.8s var(--ease); }

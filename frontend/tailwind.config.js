@@ -1,61 +1,115 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+module.exports = {
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        paper: "var(--surface)",
-        cream: "var(--bg)",
-        sand: "var(--sand)",
-        ink: {
-          DEFAULT: "var(--text)",
-          muted: "var(--text-muted)",
-        },
-        clay: {
-          200: "#F2C4B4",
-          500: "#E2725B", // decorative fills and illustration only
-          600: "var(--accent)", // #B5523B primary button & brand
-          700: "var(--accent-pressed)", // #9A4A32
-          900: "var(--hero)", // #4A2A1E deep hero
-        },
-        neem: {
-          100: "var(--ok-bg)", // #E3EFD8
-          700: "var(--ok)", // #3F6B3A
-        },
-        haldi: {
-          100: "var(--caution-bg)", // #F8E7B8
-          500: "var(--caution)", // #E0A92E
-          text: "var(--caution-text)", // #6B4E0A
-        },
-        mitti: {
-          600: "var(--wet)", // #7A5236
-        },
-        kumkum: {
-          600: "var(--act)", // #B3362F
-        },
+        page: "#FFF9EF",
+        ink: "#24170E",
+        "deep-green": "#1F3D2B",
+        "on-deep-green": "#FFFFFF",
+        terracotta: "#B4531A",
+        "on-terracotta": "#FFFFFF",
+        peach: "#F6C79B",
+        "on-peach": "#24170E",
+        good: "#3F6B2E",
+        "on-good": "#FFFFFF",
+        "good-container": "#D6F9DF",
+        "on-good-container": "#022111",
+        caution: "#8F6410",
+        "on-caution": "#FFFFFF",
+        "caution-container": "#FFEEDA",
+        "on-caution-container": "#281900",
+        warning: "#A9302A",
+        "on-warning": "#FFFFFF",
+        "warning-container": "#FFEDEA",
+        "on-warning-container": "#410002",
+        heat: "#E8892B",
+        "on-heat": "#24170E",
+        "heat-container": "#FFEDE2",
+        "on-heat-container": "#2E1500",
+        water: "#2D5F7A",
+        "on-water": "#FFFFFF",
+        "water-container": "#E3F0F6",
+        "on-water-container": "#0B2533",
+        surface: "#FFF9EF",
+        "surface-container-low": "#FFFBFF",
+        "surface-container": "#F6F0E6",
+        "surface-container-high": "#E7E2D8",
+        "on-surface": "#24170E",
+        "on-surface-variant": "#544338",
+        outline: "#877366",
+        "outline-variant": "#DAC2B3",
+        primary: "#1F3D2B",
+        "on-primary": "#FFFFFF",
+        "primary-container": "#C8EBD1",
+        "on-primary-container": "#022111",
+        secondary: "#B4531A",
+        "on-secondary": "#FFFFFF",
+        "secondary-container": "#FFDBCB",
+        "on-secondary-container": "#341000",
       },
       borderRadius: {
-        card: "12px",
-        sheet: "20px",
-        matka: "28px 28px 18px 18px",
+        sm: "8px",
+        DEFAULT: "16px",
+        md: "16px",
+        lg: "20px",
+        xl: "24px",
+        full: "9999px",
       },
-      boxShadow: {
-        warm: "0 2px 8px rgba(74, 42, 30, 0.08)",
-        elevated: "0 4px 16px rgba(74, 42, 30, 0.12)",
+      spacing: {
+        "gutter-xs": "4px",
+        "gutter-sm": "8px",
+        "gutter-md": "16px",
+        "gutter-lg": "24px",
+        "gutter-xl": "32px",
+        section: "64px",
+        "section-lg": "96px",
+        "page-margin": "48px",
       },
       fontFamily: {
-        display: ["Fraunces", "Tiro Devanagari Hindi", "serif"],
-        sans: ["Noto Sans Devanagari", "Hind", "system-ui", "sans-serif"],
+        display: ["var(--f-headline)", '"Bricolage Grotesque"', "sans-serif"],
+        headline: ["var(--f-headline)", '"Bricolage Grotesque"', "sans-serif"],
+        serif: ["var(--f-serif)", '"Instrument Serif"', "serif"],
+        body: ["var(--f-body)", '"Mukta"', "sans-serif"],
+        label: ["var(--f-body)", '"Mukta"', "sans-serif"],
+        mono: ["var(--f-mono)", '"Martian Mono"', "monospace"],
+      },
+      fontSize: {
+        "display-lg": ["64px", { lineHeight: "70px", letterSpacing: "-1.5px", fontWeight: "300" }],
+        "display-lg-mobile": ["32px", { lineHeight: "38px", letterSpacing: "-0.5px", fontWeight: "300" }],
+        "display-md": ["48px", { lineHeight: "54px", letterSpacing: "-1px", fontWeight: "300" }],
+        "display-md-mobile": ["30px", { lineHeight: "36px", letterSpacing: "-0.5px", fontWeight: "300" }],
+        "headline-lg": ["36px", { lineHeight: "42px", letterSpacing: "-0.5px", fontWeight: "400" }],
+        "headline-lg-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.25px", fontWeight: "400" }],
+        "headline-md": ["28px", { lineHeight: "34px", letterSpacing: "-0.25px", fontWeight: "400" }],
+        "headline-sm": ["22px", { lineHeight: "28px", letterSpacing: "0px", fontWeight: "400" }],
+        "serif-accent": ["64px", { lineHeight: "70px", letterSpacing: "-0.5px", fontWeight: "400" }],
+        "serif-accent-mobile": ["32px", { lineHeight: "38px", letterSpacing: "-0.25px", fontWeight: "400" }],
+        "body-lg": ["18px", { lineHeight: "28px", letterSpacing: "0px", fontWeight: "400" }],
+        "body-md": ["16px", { lineHeight: "24px", letterSpacing: "0px", fontWeight: "400" }],
+        "body-sm": ["14px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
+        "label-lg": ["15px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "500" }],
+        "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.1px", fontWeight: "500" }],
+        "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "500" }],
+        "lab-mono": ["13px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
+        "lab-mono-sm": ["11px", { lineHeight: "16px", letterSpacing: "0px", fontWeight: "400" }],
       },
       transitionDuration: {
-        micro: "120ms",
-        std: "240ms",
-        emph: "400ms",
+        "state-change": "150ms",
+        "card-flip": "500ms",
+        "surface-enter": "280ms",
+      },
+      transitionTimingFunction: {
+        "state-change": "ease-out",
+        "card-flip": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
       },
     },
   },
   plugins: [],
-}
+};

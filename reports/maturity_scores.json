@@ -1,7 +1,7 @@
 {
   "disclaimer": "Tier 2 screening aid (proxy sanity, not proof); observational association only.",
   "n_scored": 3,
-  "model_source": "trained-in-memory:GI>=80:sensor:seed42",
+  "model_source": "loaded:compost_models.pkl",
   "scores": [
     {
       "blend": {
@@ -29,13 +29,13 @@
         "moist_50_60": false,
         "all_start_pass": false
       },
-      "model_source": "trained-in-memory:GI>=80:sensor:seed42",
+      "model_source": "loaded:compost_models.pkl",
       "disclaimer": "Tier 2 screening aid (proxy sanity, not proof); pre-pile recipe profile is not an in-situ sensor reading. Observational association only.",
       "p_mature_rf": 0.4868,
       "p_mature_rf_note": "(proxy sanity, not proof)",
-      "p_mature_xgb": 0.4221,
+      "p_mature_xgb": 0.3754,
       "p_mature_xgb_note": "(proxy sanity, not proof)",
-      "p_mature": 0.4221,
+      "p_mature": 0.3754,
       "p_mature_note": "(proxy sanity, not proof)"
     },
     {
@@ -64,13 +64,13 @@
         "moist_50_60": false,
         "all_start_pass": false
       },
-      "model_source": "trained-in-memory:GI>=80:sensor:seed42",
+      "model_source": "loaded:compost_models.pkl",
       "disclaimer": "Tier 2 screening aid (proxy sanity, not proof); pre-pile recipe profile is not an in-situ sensor reading. Observational association only.",
       "p_mature_rf": 0.4787,
       "p_mature_rf_note": "(proxy sanity, not proof)",
-      "p_mature_xgb": 0.3778,
+      "p_mature_xgb": 0.3351,
       "p_mature_xgb_note": "(proxy sanity, not proof)",
-      "p_mature": 0.3778,
+      "p_mature": 0.3351,
       "p_mature_note": "(proxy sanity, not proof)"
     },
     {
@@ -99,13 +99,13 @@
         "moist_50_60": false,
         "all_start_pass": false
       },
-      "model_source": "trained-in-memory:GI>=80:sensor:seed42",
+      "model_source": "loaded:compost_models.pkl",
       "disclaimer": "Tier 2 screening aid (proxy sanity, not proof); pre-pile recipe profile is not an in-situ sensor reading. Observational association only.",
       "p_mature_rf": 0.4786,
       "p_mature_rf_note": "(proxy sanity, not proof)",
-      "p_mature_xgb": 0.433,
+      "p_mature_xgb": 0.4466,
       "p_mature_xgb_note": "(proxy sanity, not proof)",
-      "p_mature": 0.433,
+      "p_mature": 0.4466,
       "p_mature_note": "(proxy sanity, not proof)"
     }
   ]

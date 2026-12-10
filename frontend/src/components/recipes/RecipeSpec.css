@@ -1,0 +1,25 @@
+/* Shared flip + mini bars for the spec recipe cards. */
+.flip { perspective: 1200px; }
+.flip-inner { position: relative; display: grid; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-inner > article {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 18px;
+}
+.flip-inner > article.back { transform: rotateY(180deg); background: var(--paper-2); }
+
+.feed-card h4 { margin: 12px 0 6px; font-size: 0.95rem; }
+.feed-head { margin: 0; }
+.feed-qty, .feed-loo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.feed-qty li[data-row], .feed-loo li[data-row] { font-size: 0.9rem; }
+.feed-checks { font-size: 0.9rem; }
+.bar-sm { display: inline-block; vertical-align: middle; width: 90px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 0 6px; }
+.bar-fill { display: block; height: 100%; background: var(--leaf); border-radius: 99px; }
+[data-col="over"] { display: block; color: var(--warn); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+[hidden] { display: none !important; }

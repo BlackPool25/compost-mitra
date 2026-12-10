@@ -10,6 +10,7 @@ Validates that:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -100,7 +101,13 @@ def test_pipeline_smoke_tomato_runs_cleanly() -> None:
         "--demo",
         "tomato",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    # pipeline_smoke.py prints unicode bars/charts: force UTF-8 in the child
+    # so the test is hermetic on Windows consoles (cp1252 default). Asserts
+    # below are unchanged.
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    proc = subprocess.run(
+        cmd, capture_output=True, text=True, encoding="utf-8", env=env, check=False
+    )
     assert proc.returncode == 0
     assert "C/N" in proc.stdout
     assert "MOCK" in proc.stdout

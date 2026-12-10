@@ -1,0 +1,6 @@
+﻿.main { padding-bottom: 40px; }
+.empty { margin-top: 12px; }
+.sectionHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sectionHead h2 { margin: 0; }
+.guideNote { margin-top: 24px; }
+.hint { margin: 0 0 24px; max-width: 62ch; }
