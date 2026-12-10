@@ -30,11 +30,10 @@ ENV NODE_ENV=production \
 
 WORKDIR /app/frontend
 
-# NOTE: no frontend/public/ in this repo — do NOT add a COPY for it
-# (it would fail the build). Re-add if a public/ dir ever appears.
 COPY --from=builder --chown=node:node /app/frontend/package*.json ./
 COPY --from=builder --chown=node:node /app/frontend/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/frontend/.next ./.next
+COPY --from=builder --chown=node:node /app/frontend/public ./public
 COPY --from=builder --chown=node:node /app/frontend/next.config.js ./
 
 USER node
