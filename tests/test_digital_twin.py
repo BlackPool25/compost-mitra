@@ -11,7 +11,6 @@ Verifies:
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from scripts.kinetic_digital_twin import (

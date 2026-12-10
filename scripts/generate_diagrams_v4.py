@@ -268,7 +268,6 @@ def generate_fig2():
            font=f_vb, fill=C_TEXT_MUTED)
 
     # Ecological Impact formula
-    f_form = get_font(10, bold=True)
     draw_rounded_card(d, 80, 580, W - 160, 50, radius=10, fill=C_AMBER_BG, border=C_AMBER_BORDER, border_width=1.5)
     draw_centered_text(d, "Impact Metric Models: Need = Pots × 0.5 kg/plant  |  Diverted = Σ(Kitchen Waste)  |  CO2e Avoided = Waste (kg) × 0.45",
                        W // 2, 605, font_size=10.5, bold=True, color=C_AMBER_ACCENT)

@@ -269,7 +269,7 @@ def estimate_waste_from_image(
                 arr = np.transpose(arr, (2, 0, 1))  # CHW
                 arr = np.expand_dims(arr, axis=0)  # NCHW
 
-                outputs = session.run(None, {input_name: arr})
+                session.run(None, {input_name: arr})
                 # If ONNX session successfully executed, extract detections
                 backend = "onnxruntime_cpu"
                 # Fallback to colorimetric if model output requires domain postprocessing

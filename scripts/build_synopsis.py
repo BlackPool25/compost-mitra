@@ -358,14 +358,11 @@ def build_pdf(figs):
     from reportlab.lib.units import mm
     from reportlab.platypus import (
         SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        Image, PageBreak, KeepTogether,
+        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 
     DARK = colors.HexColor("#2D6A4F")
-    SAGE = colors.HexColor("#EDF2E7")
-    CREAM = colors.HexColor("#FFFBEB")
-    GOLD = colors.HexColor("#DDA15E")
     SLATE = colors.HexColor("#52796F")
     TEXT = colors.HexColor("#1C2D27")
     LIGHT = colors.HexColor("#F5F7F2")

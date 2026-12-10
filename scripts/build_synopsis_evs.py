@@ -2,8 +2,6 @@
 """EVS final: fill the REAL template (sections only, cover untouched) + PDF mirror."""
 import os
 import re
-import shutil
-import sys
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_BREAK
@@ -419,7 +417,6 @@ def fig5():
 
 
 def build_figs():
-    import shutil as _sh
     os.makedirs(FIGDIR, exist_ok=True)
     fig2()
     fig5()
@@ -606,8 +603,7 @@ def build_pdf():
     from reportlab.lib.units import inch
     from reportlab.lib import colors
     from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
-                                    TableStyle, Image as RLImage, PageBreak,
-                                    KeepTogether)
+                                    TableStyle, Image as RLImage, KeepTogether)
     from PIL import Image as PILImage
 
     def hdr(canvas, pdfdoc):

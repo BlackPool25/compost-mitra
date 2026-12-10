@@ -10,7 +10,6 @@ Tests that:
 6. Plant selection changes update the recipe in real-time.
 """
 
-import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
