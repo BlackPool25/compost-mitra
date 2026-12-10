@@ -51,7 +51,7 @@ jobs:
 
       - name: Run Unit Tests
         run: |
-          python -m pytest -v
+          python -m pytest tests/ -v
 
       - name: Generate and Validate CycloneDX SBOM
         run: |
