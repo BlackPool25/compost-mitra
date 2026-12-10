@@ -82,6 +82,27 @@ export interface RecipeLoo {
   interpretation: string;
 }
 
+export interface RecipeContribution {
+  ingredient_id: string;
+  ingredient_name: string;
+  group: string;
+  wet_share_pct: number;
+  dry_share_pct: number;
+  c_pct_dry: number;
+  n_pct_dry: number;
+  cn: number;
+  carbon_share_pct: number;
+  nitrogen_share_pct: number;
+}
+
+export interface RecipeContributions {
+  by_ingredient: RecipeContribution[];
+  carbon_green_pct: number;
+  carbon_brown_pct: number;
+  nitrogen_green_pct: number;
+  nitrogen_brown_pct: number;
+}
+
 export interface Recipe {
   rank: number;
   title: string;
@@ -106,6 +127,7 @@ export interface Recipe {
   weight_percentages: Record<string, number>;
   quantities: Record<string, number>;
   loo_sensitivities: RecipeLoo[];
+  contributions: RecipeContributions;
   ml_prediction: {
     inputs: { day: number; temp: number; moist_pct: number; ph: number };
     rf: { p_mature: number; is_mature: boolean; gi_estimate: number };

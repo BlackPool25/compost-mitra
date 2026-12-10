@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <img alt="95 tests passing" src="https://img.shields.io/badge/tests-95%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="100 tests passing" src="https://img.shields.io/badge/tests-100%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Holdout balanced accuracy 0.876" src="https://img.shields.io/badge/holdout%20balanced%20accuracy-0.876-B4531A?style=flat-square&labelColor=1F3D2B">
   <img alt="452 lab samples from 46 batches" src="https://img.shields.io/badge/lab%20samples-452%20%C2%B7%2046%20batches-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Offline first" src="https://img.shields.io/badge/offline-no%20network-1F3D2B?style=flat-square&labelColor=3F6B2E">
@@ -76,6 +76,16 @@ CompostMitra is built for that moment. It takes the scraps you actually have, co
       Diverted kilograms, rupees saved, methane avoided, trees and car-kilometres. Factors come from <b>IPCC 2006</b> and <b>US EPA WARM</b>, not from a vibe.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>See where the carbon and nitrogen come from</h3>
+      Every recipe card breaks the blend down scrap by scrap: share of dry carbon, share of dry nitrogen, the scrap's own C:N, and how much of the mix it represents.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Explain every ranking</h3>
+      Leave-one-out bars show what happens to the score when a single scrap is removed. A positive change means the blend gets worse without it, so the “essential stabilizer” label is earned, not asserted.
+    </td>
+  </tr>
 </table>
 
 ## How it works
@@ -84,7 +94,7 @@ CompostMitra is built for that moment. It takes the scraps you actually have, co
   <img src="docs/brand/architecture.png" alt="Four-layer architecture: immutable inputs, deterministic engines, a bounded model, and the interface" width="100%">
 </p>
 
-1. **Arithmetic first.** A pure blender converts scrap masses into C/N, moisture, pH and NPK. A simplex optimiser ranks mixtures; every score is explained by removing one scrap and re-blending.
+1. **Arithmetic first.** A pure blender converts scrap masses into C/N, moisture, pH and NPK. A simplex optimiser ranks mixtures; every score is explained by removing one scrap and re-blending, and every card shows which scrap supplied the carbon and which supplied the nitrogen.
 2. **Learning second, and narrowly.** The classifier sees only `day`, `temp`, `moist_pct`, `ph`. Laboratory columns are deliberately withheld, because a kitchen does not have an ammonia analyser.
 3. **Honesty as a feature.** No synthetic training rows. Grouped validation by batch. A model that cannot beat the gate falls back to a labelled rule set. Every estimate says it is an estimate.
 
@@ -174,7 +184,7 @@ Verify the core before trusting the UI:
 ```bash
 python scripts/blender.py --cornell-check          # CN=30.0 PASS (28–32)
 python scripts/datacheck.py --strict data/clean/*.csv data/ingredients.csv data/plants.csv
-python -m pytest tests/ -q                         # 95 passed
+python -m pytest tests/ -q                         # 100 passed
 ```
 
 </details>
@@ -201,7 +211,7 @@ python -m pytest tests/ -q                         # 95 passed
 │   └── plants.csv             15 plants, nutrient bands, P-cap
 ├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
 │                              ready-check, plants, library, impact
-├── tests/                     95 tests, including a causal-wording guard
+├── tests/                     100 tests, including a causal-wording guard
 └── docs/                      architecture, data contract, ADRs, holdout notes
 ```
 

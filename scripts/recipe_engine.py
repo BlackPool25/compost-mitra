@@ -190,6 +190,80 @@ def compute_loo_deltas(
     return deltas
 
 
+def contribution_breakdown(
+    weights: Dict[str, float],
+    catalog: Dict[str, Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Per-ingredient carbon and nitrogen contribution to the blended recipe.
+
+    Uses the same dry-matter mass balance as ``blender.blend`` so the shares
+    reconcile with the reported C/N ratio. Shares are percentages of the
+    blended dry carbon and dry nitrogen, not of wet mass.
+    """
+    rows: List[Dict[str, Any]] = []
+    total_dry = 0.0
+    total_c = 0.0
+    total_n = 0.0
+
+    for ing_id, w in weights.items():
+        ing = catalog.get(ing_id)
+        if ing is None or w <= 0.0:
+            continue
+        moist = float(ing.get("moist_pct", ing.get("mc", 0.0)))
+        dry = w * max(0.0, 1.0 - moist / 100.0)
+        c_val = float(ing.get("C", ing.get("c", 0.0)))
+        n_val = float(ing.get("N", ing.get("N_pct", ing.get("n", 0.0))))
+        c_mass = dry * (c_val / 100.0)
+        n_mass = dry * (n_val / 100.0)
+        total_dry += dry
+        total_c += c_mass
+        total_n += n_mass
+        rows.append({
+            "ingredient_id": ing_id,
+            "ingredient_name": str(ing.get("name", ing_id)),
+            "group": str(ing.get("group", "")),
+            "wet_share_pct": w * 100.0,
+            "dry_mass_share": dry,
+            "carbon_mass": c_mass,
+            "nitrogen_mass": n_mass,
+            "c_pct_dry": c_val,
+            "n_pct_dry": n_val,
+            "cn": (c_val / n_val) if n_val > 0.0 else 0.0,
+        })
+
+    by_ingredient = []
+    group_c = {"Green": 0.0, "Brown": 0.0}
+    group_n = {"Green": 0.0, "Brown": 0.0}
+    for row in rows:
+        c_share = (row["carbon_mass"] / total_c * 100.0) if total_c > 0.0 else 0.0
+        n_share = (row["nitrogen_mass"] / total_n * 100.0) if total_n > 0.0 else 0.0
+        dry_share = (row["dry_mass_share"] / total_dry * 100.0) if total_dry > 0.0 else 0.0
+        grp = row["group"] if row["group"] in group_c else "Brown"
+        group_c[grp] += c_share
+        group_n[grp] += n_share
+        by_ingredient.append({
+            "ingredient_id": row["ingredient_id"],
+            "ingredient_name": row["ingredient_name"],
+            "group": grp,
+            "wet_share_pct": round(row["wet_share_pct"], 1),
+            "dry_share_pct": round(dry_share, 1),
+            "c_pct_dry": round(row["c_pct_dry"], 1),
+            "n_pct_dry": round(row["n_pct_dry"], 2),
+            "cn": round(row["cn"], 1),
+            "carbon_share_pct": round(c_share, 1),
+            "nitrogen_share_pct": round(n_share, 1),
+        })
+
+    by_ingredient.sort(key=lambda r: r["carbon_share_pct"], reverse=True)
+    return {
+        "by_ingredient": by_ingredient,
+        "carbon_green_pct": round(group_c["Green"], 1),
+        "carbon_brown_pct": round(group_c["Brown"], 1),
+        "nitrogen_green_pct": round(group_n["Green"], 1),
+        "nitrogen_brown_pct": round(group_n["Brown"], 1),
+    }
+
+
 def optimize_recipes(
     plant_id: str,
     waste_inventory: Dict[str, float],
@@ -387,6 +461,7 @@ def optimize_recipes(
             "weight_percentages": {ing_id: round(w * 100, 1) for ing_id, w in weights.items()},
             "quantities": quantities,
             "loo_sensitivities": loo_deltas,
+            "contributions": contribution_breakdown(weights, catalog),
             "ml_prediction": ml_prediction,
             "benefits": life_benefits,
         })

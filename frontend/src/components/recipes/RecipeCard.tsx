@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Recipe } from "../../lib/types";
+import type { Recipe, RecipeContribution } from "../../lib/types";
 import { CardWrapper } from "../ShellHelpers";
 
 export interface TargetInfo {
@@ -17,6 +17,57 @@ function frontVerdict(r: Recipe): string {
   if (p >= 0.4)
     return "About even odds. Do the 2-day sprout test to be sure.";
   return "Probably not ready yet. Give it more time and turn it weekly.";
+}
+
+const SHARE_COLORS = [
+  "#2D6A4F",
+  "#D55E00",
+  "#C9A227",
+  "#2D5F7A",
+  "#8C3B2E",
+  "#6B8F71",
+  "#7A5C3E",
+  "#4C6A92",
+];
+
+function SourceBar({
+  label,
+  rows,
+  field,
+  greenPct,
+  brownPct,
+}: {
+  label: string;
+  rows: RecipeContribution[];
+  field: "carbon_share_pct" | "nitrogen_share_pct";
+  greenPct: number;
+  brownPct: number;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-2 text-label-sm">
+        <span className="text-ink font-medium">{label}</span>
+        <span className="font-mono text-on-surface-variant">
+          {brownPct.toFixed(0)} % browns · {greenPct.toFixed(0)} % greens
+        </span>
+      </div>
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-container-high">
+        {rows.map((row, i) =>
+          row[field] > 0 ? (
+            <span
+              key={row.ingredient_id}
+              data-col={field === "carbon_share_pct" ? "c-seg" : "n-seg"}
+              title={`${row.ingredient_name}: ${row[field].toFixed(1)} % of ${label.toLowerCase()}`}
+              style={{
+                width: `${row[field]}%`,
+                backgroundColor: SHARE_COLORS[i % SHARE_COLORS.length],
+              }}
+            />
+          ) : null
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function RecipeCard({
@@ -40,6 +91,7 @@ export function RecipeCard({
     0.0001,
     ...recipe.loo_sensitivities.map((l) => Math.abs(l.delta))
   );
+  const sources = recipe.contributions?.by_ingredient ?? [];
 
   const gradeBadge = c.heuristic_grade.includes("A")
     ? "bg-good-container text-on-good-container"
@@ -233,10 +285,67 @@ export function RecipeCard({
               {recipe.why_chosen}
             </p>
 
-            <div className="flex flex-col gap-1.5 pt-1">
+            <div className="flex flex-col gap-2 pt-1" data-block="contributions">
               <span className="text-label-sm font-medium text-on-surface-variant">
-                What matters most
+                Where the carbon and nitrogen come from
               </span>
+              <SourceBar
+                label="Carbon"
+                rows={sources}
+                field="carbon_share_pct"
+                greenPct={recipe.contributions.carbon_green_pct}
+                brownPct={recipe.contributions.carbon_brown_pct}
+              />
+              <SourceBar
+                label="Nitrogen"
+                rows={sources}
+                field="nitrogen_share_pct"
+                greenPct={recipe.contributions.nitrogen_green_pct}
+                brownPct={recipe.contributions.nitrogen_brown_pct}
+              />
+              <ul className="flex flex-col gap-1 text-label-sm">
+                {sources.slice(0, 6).map((row, i) => (
+                  <li
+                    key={row.ingredient_id}
+                    data-row="source"
+                    className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: SHARE_COLORS[i % SHARE_COLORS.length],
+                        }}
+                      />
+                      <span data-col="source-name" className="truncate">
+                        {row.ingredient_name}
+                      </span>
+                    </span>
+                    <span className="font-mono text-on-surface-variant">
+                      {row.wet_share_pct.toFixed(0)} % mix
+                    </span>
+                    <span className="font-mono text-ink">
+                      <span data-col="source-c">{row.carbon_share_pct.toFixed(1)}</span> % C
+                    </span>
+                    <span className="font-mono text-ink">
+                      <span data-col="source-n">{row.nitrogen_share_pct.toFixed(1)}</span> % N
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-label-sm text-on-surface-variant">
+                Shares are of dry carbon and dry nitrogen, from the same mass
+                balance as the C/N ratio.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5 pt-1" data-block="leave-one-out">
+              <span className="text-label-sm font-medium text-on-surface-variant">
+                Leave-one-out: remove one scrap
+              </span>
+              <p className="text-label-sm text-on-surface-variant">
+                A positive change means the blend scores worse without that scrap.
+              </p>
               <ul data-list="loo" className="flex flex-col gap-1.5">
                 {recipe.loo_sensitivities.map((l) => (
                   <li
