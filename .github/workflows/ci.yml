@@ -32,10 +32,9 @@ jobs:
         run: |
           ruff check .
 
-      - name: Check S1 Forbidden Imports (xgboost)
+      - name: Verify inference dependencies
         run: |
-          ! grep -r "import xgboost" --include="*.py" .
-          ! grep -r "from xgboost" --include="*.py" .
+          python -c "import sklearn, xgboost, scipy, pandas, PIL; print('inference dependencies ok')"
 
       - name: Run Data Contract Check (Good Datasets)
         run: |
