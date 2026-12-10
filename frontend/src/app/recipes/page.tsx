@@ -2,9 +2,9 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { postOptimizeRecipes } from "../../lib/api";
-import { loadIngredients, loadPlants } from "../../lib/data";
-import type { Plant, RecipesResult } from "../../lib/types";
+import { postDose, postOptimizeRecipes } from "../../lib/api";
+import { describeError, loadIngredients, loadPlants } from "../../lib/data";
+import type { DoseResult, Plant, RecipesResult } from "../../lib/types";
 import { useAsync } from "../../hooks/useAsync";
 import { ID_ALIASES, apiMessage } from "../../components/studio/helpers";
 import { RecipeCard } from "../../components/recipes/RecipeCard";
@@ -40,8 +40,42 @@ function FeedInner() {
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<RecipesResult | null>(null);
   const [usedUnit, setUsedUnit] = useState<Unit>("handfuls");
+  const [doseGrams, setDoseGrams] = useState(500);
+  const [dose, setDose] = useState<DoseResult | null>(null);
+  const [doseErr, setDoseErr] = useState<string | null>(null);
   const req = useRef(0);
   const inited = useRef(false);
+
+  useEffect(() => {
+    if (!result || !result.top_recipes.length) return;
+    const top = result.top_recipes[0];
+    // Rounding to 4 dp can break the blender's sum(w)=1 precondition.
+    const total = Object.values(top.weights).reduce((a, b) => a + b, 0) || 1;
+    const weights = Object.fromEntries(
+      Object.entries(top.weights).map(([k, v]) => [k, v / total])
+    );
+    let alive = true;
+    const timer = setTimeout(() => {
+      postDose({
+        plant_id: result.plant.id,
+        weights,
+        dose_fresh_g: doseGrams,
+        pots: 1,
+      })
+        .then((r) => {
+          if (!alive) return;
+          setDose(r as unknown as DoseResult);
+          setDoseErr(null);
+        })
+        .catch((e: unknown) => {
+          if (alive) setDoseErr(describeError(e));
+        });
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [result, doseGrams]);
 
   const list = useMemo(
     () => (ings.data ?? []).filter((f) => !(f.id in ID_ALIASES)),
@@ -496,6 +530,132 @@ function FeedInner() {
                   />
                 ))}
               </div>
+
+              {(dose || doseErr) && (
+                <section
+                  id="rec-dose"
+                  className="rounded-2xl border border-outline-variant bg-surface-container-low p-gutter-lg flex flex-col gap-4"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2 className="font-headline text-title-lg text-ink">
+                        How much to use
+                      </h2>
+                      <p className="text-body-sm text-on-surface-variant">
+                        Per pot of {dose?.crop_name ?? result.plant.id}, for one
+                        season. Compost is a soil conditioner, not a fertilizer
+                        replacement.
+                      </p>
+                    </div>
+                    <label className="flex items-center gap-2 text-label-md text-on-surface-variant">
+                      Compost per pot (g)
+                      <input
+                        id="rec-dose-grams"
+                        type="number"
+                        min={50}
+                        max={2500}
+                        step={50}
+                        value={doseGrams}
+                        onChange={(e) =>
+                          setDoseGrams(
+                            Math.max(50, Math.min(2500, Number(e.target.value) || 50))
+                          )
+                        }
+                        className="w-24 rounded-lg border border-outline-variant bg-surface px-3 py-1.5 font-mono text-ink"
+                      />
+                    </label>
+                  </div>
+
+                  {doseErr && (
+                    <p className="text-body-sm text-caution">{doseErr}</p>
+                  )}
+
+                  {dose && (
+                    <>
+                      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                        <div className="rounded-xl bg-surface p-3">
+                          <dt className="text-label-sm text-on-surface-variant">
+                            Fresh compost
+                          </dt>
+                          <dd className="font-mono text-title-md text-ink">
+                            <span data-col="dose-fresh">
+                              {dose.dose_per_pot_fresh_g.toFixed(0)}
+                            </span>{" "}
+                            g
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-surface p-3">
+                          <dt className="text-label-sm text-on-surface-variant">
+                            Monthly
+                          </dt>
+                          <dd className="font-mono text-title-md text-ink">
+                            <span data-col="dose-monthly">
+                              {dose.monthly_dose_per_pot_g.toFixed(0)}
+                            </span>{" "}
+                            g
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-surface p-3">
+                          <dt className="text-label-sm text-on-surface-variant">
+                            Nitrogen covered
+                          </dt>
+                          <dd className="font-mono text-title-md text-ink">
+                            <span data-col="dose-n">
+                              {dose.nutrient_delivery.n_demand_coverage_range_pct[0].toFixed(0)}–
+                              {dose.nutrient_delivery.n_demand_coverage_range_pct[1].toFixed(0)}
+                            </span>{" "}
+                            %
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-surface p-3">
+                          <dt className="text-label-sm text-on-surface-variant">
+                            P / K covered
+                          </dt>
+                          <dd className="font-mono text-title-md text-ink">
+                            <span data-col="dose-p">
+                              {dose.nutrient_delivery.p_demand_coverage_pct.toFixed(0)}
+                            </span>{" "}
+                            /{" "}
+                            <span data-col="dose-k">
+                              {dose.nutrient_delivery.k_demand_coverage_pct.toFixed(0)}
+                            </span>{" "}
+                            %
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="flex flex-wrap gap-2 text-label-sm">
+                        <span
+                          data-col="dose-p-status"
+                          className={`rounded-full px-3 py-1 font-mono ${
+                            dose.guardrails.p_loading_status === "PASS"
+                              ? "bg-good-container text-on-good-container"
+                              : "bg-warning-container text-on-warning-container"
+                          }`}
+                        >
+                          P {dose.guardrails.p_seasonal_loading_g} /{" "}
+                          {dose.guardrails.p_ceiling_g} g
+                        </span>
+                        <span
+                          data-col="dose-v-status"
+                          className={`rounded-full px-3 py-1 font-mono ${
+                            dose.guardrails.volume_status === "PASS"
+                              ? "bg-good-container text-on-good-container"
+                              : "bg-warning-container text-on-warning-container"
+                          }`}
+                        >
+                          Volume {dose.guardrails.volume_fraction_pct}% of{" "}
+                          {dose.guardrails.volume_ceiling_pct}% limit
+                        </span>
+                      </div>
+
+                      <p className="text-body-sm text-on-surface-variant">
+                        {dose.honest_assessment}
+                      </p>
+                    </>
+                  )}
+                </section>
+              )}
 
               <p className="text-body-sm text-on-surface-variant">
                 A computer estimate, not a certificate.

@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <img alt="100 tests passing" src="https://img.shields.io/badge/tests-100%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="104 tests passing" src="https://img.shields.io/badge/tests-104%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Holdout balanced accuracy 0.876" src="https://img.shields.io/badge/holdout%20balanced%20accuracy-0.876-B4531A?style=flat-square&labelColor=1F3D2B">
   <img alt="452 lab samples from 46 batches" src="https://img.shields.io/badge/lab%20samples-452%20%C2%B7%2046%20batches-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Offline first" src="https://img.shields.io/badge/offline-no%20network-1F3D2B?style=flat-square&labelColor=3F6B2E">
@@ -84,6 +84,16 @@ CompostMitra is built for that moment. It takes the scraps you actually have, co
     <td width="50%" valign="top">
       <h3>Explain every ranking</h3>
       Leave-one-out bars show what happens to the score when a single scrap is removed. A positive change means the blend gets worse without it, so the “essential stabilizer” label is earned, not asserted.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Use it, don’t guess</h3>
+      A dosing panel turns a ranked recipe into a rate: grams per pot per season, the share of seasonal nitrogen, phosphorus and potassium it covers, and hard ceilings for phosphorus loading and compost volume.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Keep the ceiling visible</h3>
+      Drag the dose up and the phosphorus chip turns red before the volume chip does. The panel says when compost is a soil conditioner that needs supplementary feeding, not a fertilizer replacement.
     </td>
   </tr>
 </table>
@@ -184,7 +194,7 @@ Verify the core before trusting the UI:
 ```bash
 python scripts/blender.py --cornell-check          # CN=30.0 PASS (28–32)
 python scripts/datacheck.py --strict data/clean/*.csv data/ingredients.csv data/plants.csv
-python -m pytest tests/ -q                         # 100 passed
+python -m pytest tests/ -q                         # 104 passed
 ```
 
 </details>
@@ -211,7 +221,7 @@ python -m pytest tests/ -q                         # 100 passed
 │   └── plants.csv             15 plants, nutrient bands, P-cap
 ├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
 │                              ready-check, plants, library, impact
-├── tests/                     100 tests, including a causal-wording guard
+├── tests/                     104 tests, including a causal-wording guard
 └── docs/                      architecture, data contract, ADRs, holdout notes
 ```
 
