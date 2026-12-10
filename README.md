@@ -1,108 +1,247 @@
-# CompostMitra
+<!-- CompostMitra README — visual system: cream #FFF9EF, ink #24170E, deep green #1F3D2B, terracotta #B4531A -->
 
-**CompostMitra** is an offline-first, AI-assisted domestic and community composting assistant designed for decentralized organic waste valorization, balanced recipe optimization, and biological maturity prediction.
+<p align="center">
+  <a href="#quickstart">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/brand/banner-light.png">
+      <img alt="CompostMitra — offline-first composting assistant. Balance the mix, watch 45 days, judge maturity." src="docs/brand/banner-light.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <em>An offline-first composting assistant that answers the two questions that decide whether the bin works:<br>
+  what goes in today, and is the output safe for roots yet.</em>
+</p>
+
+<p align="center">
+  <a href="#why"><b>Why</b></a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#docs">Docs</a>
+</p>
+
+<p align="center">
+  <img alt="Python 3.11" src="https://img.shields.io/badge/python-3.11-1F3D2B?style=flat-square&logo=python&logoColor=FFF9EF&labelColor=1F3D2B">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-typed%20JSON-B4531A?style=flat-square&logo=fastapi&logoColor=FFF9EF&labelColor=1F3D2B">
+  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-24170E?style=flat-square&logo=nextdotjs&logoColor=FFF9EF&labelColor=1F3D2B">
+  <img alt="scikit-learn 1.5.1" src="https://img.shields.io/badge/scikit--learn-1.5.1-B4531A?style=flat-square&logo=scikitlearn&logoColor=FFF9EF&labelColor=1F3D2B">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/docker-one%20command-1F3D2B?style=flat-square&logo=docker&logoColor=FFF9EF&labelColor=1F3D2B">
+</p>
+
+<p align="center">
+  <img alt="95 tests passing" src="https://img.shields.io/badge/tests-95%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="Holdout balanced accuracy 0.876" src="https://img.shields.io/badge/holdout%20balanced%20accuracy-0.876-B4531A?style=flat-square&labelColor=1F3D2B">
+  <img alt="452 lab samples from 46 batches" src="https://img.shields.io/badge/lab%20samples-452%20%C2%B7%2046%20batches-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="Offline first" src="https://img.shields.io/badge/offline-no%20network-1F3D2B?style=flat-square&labelColor=3F6B2E">
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/01-home.png"><img src="docs/screenshots/01-home.png" alt="CompostMitra home screen" width="100%"></a>
+</p>
 
 ---
 
-## ⚡ 60-Second Demo Quickstart
+## Why
 
-Follow this 60-second path to launch and evaluate CompostMitra locally:
+Most composting advice is a poster in a break room. Add browns. Turn it. Wait.
 
-### 1. Setup Virtual Environment (Dual OS Commands)
+It does not tell you that your bucket is mostly water, that the coffee grounds matter more to the C/N than the peels do, or that the pile you are about to spread will stop tomato seeds from sprouting. Composting fails quietly, and by the time it smells, the useful moment has passed.
 
-**On Linux / macOS:**
+CompostMitra is built for that moment. It takes the scraps you actually have, computes the mix you should build, models the 45 days that follow, and tells you when the compost is biologically finished instead of merely dark. Everything runs on one laptop, with no account and no network.
+
+## What it does
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Balance before it smells</h3>
+      Dry-matter C/N, moisture, pH and NPK from weighed scraps. The Cornell 30:1 reference lands at <b>30.0</b>, and a hard phosphorus cap stops “more is better”.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Know when it is ready</h3>
+      A random forest estimates <b>P(GI ≥ 80)</b> from four readings a kitchen can take: pile age, temperature, moisture, pH. Holdout balanced accuracy <b>0.876</b> on six unseen batches.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>See the 45 days</h3>
+      A kinetic twin integrates substrate, heat, water and pathogen load, then prints the turning plan and whether the pile held <b>55 °C for three days</b>.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Show the impact</h3>
+      Diverted kilograms, rupees saved, methane avoided, trees and car-kilometres. Factors come from <b>IPCC 2006</b> and <b>US EPA WARM</b>, not from a vibe.
+    </td>
+  </tr>
+</table>
+
+## How it works
+
+<p align="center">
+  <img src="docs/brand/architecture.png" alt="Four-layer architecture: immutable inputs, deterministic engines, a bounded model, and the interface" width="100%">
+</p>
+
+1. **Arithmetic first.** A pure blender converts scrap masses into C/N, moisture, pH and NPK. A simplex optimiser ranks mixtures; every score is explained by removing one scrap and re-blending.
+2. **Learning second, and narrowly.** The classifier sees only `day`, `temp`, `moist_pct`, `ph`. Laboratory columns are deliberately withheld, because a kitchen does not have an ammonia analyser.
+3. **Honesty as a feature.** No synthetic training rows. Grouped validation by batch. A model that cannot beat the gate falls back to a labelled rule set. Every estimate says it is an estimate.
+
+## Results
+
+Validation uses 452 Hafsa–Kibria observations from 46 batches, with **six whole batches (44 rows) held out** before any training. Five-fold cross-validation never splits a pile.
+
+| Model | Holdout balanced accuracy | F1 | ROC-AUC |
+|---|---:|---:|---:|
+| Majority baseline | 0.500 | 0.000 | 0.500 |
+| Logistic regression | 0.767 | 0.710 | 0.833 |
+| **Random forest** | **0.876** | **0.850** | **0.944** |
+| XGBoost | 0.793 | 0.757 | 0.934 |
+
+**The honest part:** the same model scores at chance on the Zhang et al. dataset (balanced accuracy 0.465, ROC-AUC 0.493). Different protocol, later piles, higher moisture. We report the failure instead of hiding it — see [`docs/holdout/zhang_aux.json`](docs/holdout/zhang_aux.json).
+
+<details>
+<summary><b>Why the numbers are trustworthy (and where they stop)</b></summary>
+
+- Splits are grouped by `batch_key`; rows from one pile never appear on both sides.
+- Five seeds are swept; all five pass the gates.
+- The target is biological: `mature = 1 if GI ≥ 80`.
+- Gates are absolute: balanced accuracy ≥ 0.70 and PR-AUC ≥ 0.50.
+- Probabilities are **not calibrated** (Brier 0.107), so the UI uses verbal bands.
+- No field trial has been run. Treat the model as a screening aid, not a certificate.
+
+</details>
+
+## Screens
+
+<p align="center">
+  <a href="docs/screenshots/02-balance-card.png"><img src="docs/screenshots/02-balance-card.png" alt="Balancer with Grade A mix" width="49%"></a>
+  <a href="docs/screenshots/03-recipes-card.png"><img src="docs/screenshots/03-recipes-card.png" alt="Top-ranked recipe card for tomato" width="49%"></a>
+</p>
+<p align="center">
+  <sub><b>Balance</b> — C/N, moisture and pH from real scrap masses.</sub>
+  &nbsp;&nbsp;&nbsp;
+  <sub><b>Feed a plant</b> — top-3 mixes, scaled to what you have.</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/04-twin-card.png"><img src="docs/screenshots/04-twin-card.png" alt="45-day temperature and moisture simulation" width="49%"></a>
+  <a href="docs/screenshots/05-ready-card.png"><img src="docs/screenshots/05-ready-card.png" alt="Maturity estimate with germination index" width="49%"></a>
+</p>
+<p align="center">
+  <sub><b>Watch the pile</b> — 45 days, turning marks and the 55 °C line.</sub>
+  &nbsp;&nbsp;&nbsp;
+  <sub><b>Is it ready?</b> — probability, GI estimate and a sprout test.</sub>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/06-validation-card.png"><img src="docs/screenshots/06-validation-card.png" alt="Validation metrics rendered in the app" width="49%"></a>
+  <a href="docs/screenshots/07-impact-card.png"><img src="docs/screenshots/07-impact-card.png" alt="Monthly waste and carbon ledger" width="49%"></a>
+</p>
+<p align="center">
+  <sub><b>Validation, in the product</b> — same numbers as the table above.</sub>
+  &nbsp;&nbsp;&nbsp;
+  <sub><b>Impact</b> — kilograms, rupees, CO₂e, with sources.</sub>
+</p>
+
+## Quickstart
+
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/BlackPool25/compost-mitra.git
+cd compost-mitra
+docker compose up --build
 ```
 
-**On Windows (PowerShell / Command Prompt):**
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
+Open **http://localhost:8080** for the app. The API and interactive docs live at **http://localhost:3000/docs**.
 
-### 2. Run the Verification Suite & Blender Check
+<details>
+<summary><b>Run it without Docker (development)</b></summary>
 
 ```bash
-# Verify the pure deterministic Cornell 30:1 blending benchmark (28-32 range)
-python scripts/blender.py --cornell-check
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python server.py                       # API on :3000
 
-# Run contract verification on ingredients, plants, and clean datasets
+cd frontend
+printf 'NEXT_PUBLIC_API_URL=http://localhost:3000\n' > .env.local
+npm ci
+npm run dev -- -p 8080                 # UI on :8080
+```
+
+Verify the core before trusting the UI:
+
+```bash
+python scripts/blender.py --cornell-check          # CN=30.0 PASS (28–32)
 python scripts/datacheck.py --strict data/clean/*.csv data/ingredients.csv data/plants.csv
-
-# Run automated test suite
-python -m pytest tests/ -q
+python -m pytest tests/ -q                         # 95 passed
 ```
 
-### 3. Launch the CompostMitra 2.0 Web App
+</details>
 
-```bash
-# Build frontend PWA (one-time or after edits)
-cd frontend && npm install && npm run build && cd ..
+## Repository map
 
-# Launch FastAPI + PWA server
-python server.py
-# Or with Docker:
-docker compose up app
-```
-Open your browser to `http://localhost:3000`. Cold start loads in under 0.5s offline.
+<details>
+<summary><b>What lives where</b></summary>
 
-### 4. Interactive Walkthrough in UI
-1. **Aaj Kya Daalein:** Select kitchen scrap volumes (caddy, plates, filters) and get instant handful recipes.
-2. **Bin Doctor:** 3-tap emergency triage for bad smells, pests, cold piles, and moisture issues.
-3. **45-Day Journey:** Dynamic kinetic timeline tracking microbial stages, turning reminders, and curing.
-4. **48-Hour Seed Check:** Zucconi Germination bioassay proving compost is 100% root-safe before harvest.
-5. **Plants & Dosing:** Honest monthly handful guidelines for balcony crops (Tomato, Tulsi, Rose, Chilli).
-6. **Climate & Savings:** Track food waste diverted (kg), nursery savings (₹), and avoided methane.
-
----
-
-## 📁 Repository Structure & Workspace Paths
-
-All paths in the project are workspace-relative:
-
-```
-├── app.py                      # Eco-premium Streamlit user interface (<3s cold start)
-├── constants.py                # Single-source of truth for disclaimers and tier footnotes
-├── tokens.py                   # Design system color tokens (#2D6A4F, #FFFBEB, #EDF2E7)
-├── style.css                   # Custom UI styling and typography
-├── data/
-│   ├── clean/                  # Verified real datasets (Hafsa 452, Mullick 1314, Zhang 848)
-│   ├── ingredients.csv         # 25 sourced organic feedstocks (NPK, C/N, moisture, delta-pH)
-│   ├── plants.csv              # 15 plant target nutrient bands with Phosphorus caps (P-cap)
-│   └── schema_map.csv          # Column cross-walk mapping across real datasets
-├── docs/
-│   ├── ARCH_LOCKED.md          # Architecture v3 specification and explicit killed list
-│   ├── DATA_CONTRACT_v3.1.md   # S0 frozen data contracts, key mappings, and math basis
-│   ├── ADRS.md                 # Architecture Decision Records index (ADR-001 through ADR-011)
-│   └── adrs/                   # Individual ADR markdown documents
-├── mock/                       # Canonical JSON response fixtures for offline development
+```text
+├── server.py                  FastAPI service (14 routes) + static UI mount
 ├── scripts/
-│   ├── blender.py              # Pure deterministic mass-balance blender (Cornell 30:1 tested)
-│   ├── datacheck.py            # Strict schema, range, and zero-synthetic row validator
-│   ├── check_keys.py           # Contract key case and schema validator
-│   ├── check_tier_footnotes.py # Verifies tier footnotes across docs and figures
-│   └── check_holdout_labels.py # Verifies sanity/proxy labeling on holdout metrics
-├── tests/
-│   ├── test_blend.py           # Unit tests for blender calculator and edge fixtures
-│   └── test_wording.py         # Guardrail test enforcing absence of prohibited causal claims
-└── RUNBOOK.md                  # Comprehensive offline operations guide and M1 gate checklist
+│   ├── blender.py             dry-matter C/N · moisture · pH · NPK
+│   ├── convex_optimizer.py    least-bulking-mass and SLSQP recipes
+│   ├── recipe_engine.py       top-k recipes, LOO sensitivity, ML projection
+│   ├── kinetic_digital_twin.py 45-day ODE for heat, water, pathogens
+│   ├── carbon_ledger.py       IPCC 2006 + EPA WARM accounting
+│   ├── vision_pipeline.py     colour heuristic for photo mass (API only)
+│   └── datacheck.py           strict schema/range contract
+├── models/                    compost_models.pkl + metrics_s2_v2.json
+├── data/
+│   ├── clean/                 hafsa_452 · mullick_1314 · zhang_848
+│   ├── ingredients.csv        25 feedstocks with literature sources
+│   └── plants.csv             15 plants, nutrient bands, P-cap
+├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
+│                              ready-check, plants, library, impact
+├── tests/                     95 tests, including a causal-wording guard
+└── docs/                      architecture, data contract, ADRs, holdout notes
 ```
 
+</details>
+
+## Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Service | FastAPI + Uvicorn | Typed JSON, no external daemon |
+| Interface | Next.js 14 · React 18 · TypeScript · Tailwind | Static build, works offline |
+| Modelling | scikit-learn 1.5.1 · XGBoost 2.1.1 · SciPy | Forest, boosting, constrained optimisation |
+| Data | pandas · CSV · one pickle | Small enough to inspect, no database |
+| Runtime | Docker Compose · Python 3.11 | Reproducible on a laptop |
+
+## Docs
+
+- [Architecture and scope](docs/ARCH_LOCKED.md) — what was built and what was deliberately killed
+- [Data contract v3.1](docs/DATA_CONTRACT_v3.1.md) — keys, units, ranges
+- [Pipeline](docs/PIPELINE.md) and [how it works](docs/HOW_IT_WORKS.md)
+- [Architecture decision records](docs/ADRS.md) — 13 ADRs, including the duplicate-dataset exclusion
+- [Holdout notes](docs/holdout/split_definition.md) — the split, and what it does not prove
+
+## Limits
+
+- **One dataset, one protocol.** 452 rows from a single laboratory design. The Zhang transfer result is the size of the gap, not a footnote.
+- **A screening aid, not a certificate.** The model estimates `P(GI ≥ 80)`; only the two-day sprout test measures it.
+- **Some endpoints have no screen.** Dosing, vision and the ESG certificate are implemented and tested, but not wired into the UI yet.
+- **No field trial.** Every domestic claim is an extrapolation until a campus canteen trial is run.
+
 ---
 
-## 🏛️ Architectural Guardrails
-
-- **Zero Synthetic Training Rows:** All machine learning is strictly anchored to real, peer-reviewed laboratory datasets. Blender math operates purely as a deterministic calculator.
-- **Single-Source Disclaimers:** Every card and report payload carries the canonical agronomic disclaimer from `constants.py`:  
-  *`Supplement, builds soil — not fertilizer replacement`*.
-- **Wording Discipline:** Causal claims are prohibited across all source code and documentation; claims are framed as statistical associations or heuristic guidelines.
-- **Holdout Reporting Rule:** Every holdout evaluation metric is tagged adjacent to the number with `(sanity check, not proof)` or `(proxy sanity)`.
-
----
-
-> **Tier Footnote:** `T1 REAL | LIT calc | D1 proxy`  
-> **Model Disclaimer:** Supplement, builds soil — not fertilizer replacement. Model estimates reflect statistical associations on historical proxy data (sanity check, not proof).
+<p align="center">
+  <img src="docs/brand/mark-animated.svg" alt="" width="68">
+</p>
+<p align="center">
+  <b>Built on real lab data. Zero synthetic training rows.</b><br>
+  <sub>T1 real · literature calculation · D1 proxy — every number carries its provenance.<br>
+  Supplement, builds soil — not a fertilizer replacement.</sub>
+</p>
+<p align="center">
+  <sub>BMS Institute of Technology &amp; Management · Department of AIML · 2026–27</sub>
+</p>
