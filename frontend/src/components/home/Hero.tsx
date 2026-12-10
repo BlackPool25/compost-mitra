@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { HERO_BALCONY_IMAGE, HERO_TIMELAPSE_IMAGE } from "../ShellHelpers";
+import {
+  FallbackImg,
+  HERO_BALCONY_FALLBACK,
+  HERO_BALCONY_IMAGE,
+  HERO_TIMELAPSE_FALLBACK,
+  HERO_TIMELAPSE_IMAGE,
+} from "../ShellHelpers";
 import { SYMPTOMS } from "./symptoms";
 
 export function Hero({
@@ -19,12 +25,13 @@ export function Hero({
       aria-label="Painted balcony composter hero"
       className="relative min-h-[820px] w-full overflow-hidden flex flex-col justify-between pt-28 pb-12 cm-px"
     >
-      <img
+      <FallbackImg
         src={HERO_BALCONY_IMAGE}
+        fallbackSrc={HERO_BALCONY_FALLBACK}
         alt="Hand-painted Indian apartment balcony at golden hour with terracotta composter, gentle steam, and tomato sprout"
         className="absolute inset-0 w-full h-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-page/75 via-page/20 to-ink/60" />
+      <div className="absolute inset-0 bg-gradient-to-b from-page/80 via-page/25 to-ink/95" />
 
       {/* Top 45% Open Sky Headline & Symptom Bar */}
       <div className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center gap-gutter-md pt-4">
@@ -104,8 +111,9 @@ export function Hero({
           className="group relative w-64 rounded-xl bg-ink/75 backdrop-blur-md border border-on-deep-green/35 p-2.5 shadow-xl text-left cursor-pointer hover:bg-ink/85 transition-colors"
         >
           <div className="relative h-32 w-full rounded-lg overflow-hidden">
-            <img
+            <FallbackImg
               src={HERO_TIMELAPSE_IMAGE}
+              fallbackSrc={HERO_TIMELAPSE_FALLBACK}
               alt="45-day compost time-lapse preview"
               className="w-full h-full object-cover"
             />
@@ -126,7 +134,7 @@ export function Hero({
             <span className="font-label text-label-md text-on-deep-green">
               Replay the 45 days
             </span>
-            <span className="font-mono text-label-sm text-on-deep-green">
+            <span className="font-mono text-label-sm text-on-deep-green tabular-nums">
               0:08
             </span>
           </div>

@@ -488,7 +488,7 @@ function ReadyPage() {
                     }
                     className="w-16 rounded-full bg-surface-container-low border border-outline-variant px-2 py-1 text-center font-mono text-lab-mono text-good focus:border-deep-green focus:outline-none"
                   />
-                  <span className="text-label-sm text-on-surface-variant">
+                  <span className="text-label-sm text-on-surface-variant whitespace-nowrap shrink-0">
                     of 10
                   </span>
                 </span>
@@ -507,7 +507,7 @@ function ReadyPage() {
                     }
                     className="w-16 rounded-full bg-surface-container-low border border-outline-variant px-2 py-1 text-center font-mono text-lab-mono text-ink focus:border-deep-green focus:outline-none"
                   />
-                  <span className="text-label-sm text-on-surface-variant">
+                  <span className="text-label-sm text-on-surface-variant whitespace-nowrap shrink-0">
                     of 10
                   </span>
                 </span>

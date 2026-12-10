@@ -24,7 +24,7 @@ export function TwinChart({
 }) {
   const W = 760;
   const H = 250;
-  const PAD = { l: 38, r: 12, t: 16, b: 28 };
+  const PAD = { l: 38, r: 20, t: 16, b: 28 };
   const iw = W - PAD.l - PAD.r;
   const ih = H - PAD.t - PAD.b;
   const maxDay = Math.max(days, 1);
@@ -91,7 +91,7 @@ export function TwinChart({
           y={H - 8}
           fontSize={10}
           fill="#544338"
-          textAnchor="middle"
+          textAnchor={d === 0 ? "start" : d === maxDay ? "end" : "middle"}
           fontFamily="var(--f-mono), monospace"
         >
           Day {d}

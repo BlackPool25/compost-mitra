@@ -636,179 +636,183 @@ function MixInner() {
         </div>
 
         {/* FULL WIDTH BELOW: What to add */}
-        {(fixing || fixErr || (fix && fix.success !== false)) && (
-          <section
-            id="mix-fix-result"
-            aria-label="What to add"
-            className="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg"
-          >
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-deep-green">
-              What to{" "}
-              <span className="font-serif italic text-terracotta">add</span>
-            </h2>
+        <section
+          id="mix-fix-result"
+          aria-label="What to add"
+          className="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg"
+        >
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-deep-green">
+            What to{" "}
+            <span className="font-serif italic text-terracotta">add</span>
+          </h2>
 
-            {fixing && (
-              <StateLoading
-                id="mix-fix-loading"
-                text="Finding the smallest fix…"
-                inline
-              />
-            )}
+          {!fixing && !fixErr && (!fix || fix.success === false) && (
+            <p className="text-body-md text-on-surface-variant">
+              Click &ldquo;Fix it for me&rdquo; above to find the smallest addition that balances greens, browns, and moisture.
+            </p>
+          )}
 
-            {fixErr && !fixing && (
-              <StateError
-                id="mix-fix-error"
-                msgId="mix-fix-error-msg"
-                message={fixErr}
-                onRetry={doFix}
-                compact
-              />
-            )}
+          {fixing && (
+            <StateLoading
+              id="mix-fix-loading"
+              text="Finding the smallest fix…"
+              inline
+            />
+          )}
 
-            {fix && fix.success !== false && !fixing && (
-              <div id="mix-fix-ready" className="flex flex-col gap-gutter-lg">
-                <ul
-                  id="mix-fix-recs"
-                  className="flex flex-col gap-2 list-disc pl-5 text-body-md text-ink"
-                >
-                  {(fix.recommendations.length > 0
-                    ? fix.recommendations
-                    : ["Your mix is already balanced."]
-                  ).map((r) => (
-                    <li key={r} data-row="">
-                      <span data-col="text">{r}</span>
-                    </li>
-                  ))}
-                </ul>
+          {fixErr && !fixing && (
+            <StateError
+              id="mix-fix-error"
+              msgId="mix-fix-error-msg"
+              message={fixErr}
+              onRetry={doFix}
+              compact
+            />
+          )}
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-outline-variant text-label-md text-on-surface-variant">
-                        <th className="py-2 pr-4">Scrap</th>
-                        <th className="py-2 pr-4">You have</th>
-                        <th className="py-2 pr-4">After the fix</th>
-                        <th className="py-2">Add</th>
-                      </tr>
-                    </thead>
-                    <tbody
-                      id="mix-fix-table"
-                      className="divide-y divide-outline-variant/40 text-body-md"
-                    >
-                      {fixEntries.map(([id, after]) => {
-                        const before = amounts[id] ?? 0;
-                        const added = (after as number) - before;
-                        return (
-                          <tr key={id} data-row="">
-                            <td
-                              data-col="name"
-                              className="py-2.5 pr-4 font-medium text-ink"
-                            >
-                              {byId.get(id)?.name ?? id}
-                            </td>
-                            <td
-                              data-col="before"
-                              className="py-2.5 pr-4 font-mono text-on-surface-variant"
-                            >
-                              {before.toFixed(2)} kg
-                            </td>
-                            <td
-                              data-col="after"
-                              className="py-2.5 pr-4 font-mono text-ink"
-                            >
-                              {(after as number).toFixed(2)} kg
-                            </td>
-                            <td
-                              data-col="added"
-                              className="py-2.5 font-mono text-good font-medium"
-                            >
-                              + {(added > 0 ? added : 0).toFixed(2)} kg
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+          {fix && fix.success !== false && !fixing && (
+            <div id="mix-fix-ready" className="flex flex-col gap-gutter-lg">
+              <ul
+                id="mix-fix-recs"
+                className="flex flex-col gap-2 list-disc pl-5 text-body-md text-ink"
+              >
+                {(fix.recommendations.length > 0
+                  ? fix.recommendations
+                  : ["Your mix is already balanced."]
+                ).map((r) => (
+                  <li key={r} data-row="">
+                    <span data-col="text">{r}</span>
+                  </li>
+                ))}
+              </ul>
 
-                <p className="font-mono text-body-sm text-on-surface-variant">
-                  After the fix: C:N{" "}
-                  <span id="mix-fix-cn" className="text-ink">
-                    {fix.blend_properties.cn.toFixed(1)} : 1
-                  </span>{" "}
-                  · moisture{" "}
-                  <span id="mix-fix-moist" className="text-ink">
-                    {fix.blend_properties.moist_pct.toFixed(1)} %
-                  </span>{" "}
-                  ·{" "}
-                  <span id="mix-fix-grade" className="text-ink">
-                    {gradeLabel(fix.blend_properties.heuristic_grade)}
-                  </span>{" "}
-                  · total{" "}
-                  <span id="mix-fix-total" className="text-ink">
-                    {fmt(fix.total_mass_kg)} kg
-                  </span>
-                </p>
-
-                <details className="rounded-lg bg-surface-container border border-outline-variant/60 p-4">
-                  <summary className="font-label text-label-md text-deep-green cursor-pointer">
-                    How much room is left
-                  </summary>
-                  <div className="pt-3 flex flex-col gap-3">
-                    <dl
-                      id="mix-fix-slack"
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm"
-                    >
-                      {Object.entries(fix.slack_analysis).map(([k, v]) => (
-                        <div
-                          key={k}
-                          data-row=""
-                          className="flex items-center justify-between gap-2 bg-surface-container-low rounded-lg px-3 py-2"
-                        >
-                          <dt
-                            data-col="label"
-                            className="text-on-surface-variant"
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-outline-variant text-label-md text-on-surface-variant">
+                      <th className="py-2 pr-4">Scrap</th>
+                      <th className="py-2 pr-4">You have</th>
+                      <th className="py-2 pr-4">After the fix</th>
+                      <th className="py-2">Add</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="mix-fix-table"
+                    className="divide-y divide-outline-variant/40 text-body-md tabular-nums"
+                  >
+                    {fixEntries.map(([id, after]) => {
+                      const before = amounts[id] ?? 0;
+                      const added = (after as number) - before;
+                      return (
+                        <tr key={id} data-row="">
+                          <td
+                            data-col="name"
+                            className="py-2.5 pr-4 font-medium text-ink"
                           >
-                            {k}
-                          </dt>
-                          <dd data-col="value" className="font-mono text-ink">
-                            {(v as number).toFixed(1)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <p className="text-label-sm font-mono text-on-surface-variant">
-                      <span id="mix-fix-status">
-                        {fix.status_message || "optimal"}
-                      </span>{" "}
-                      · solved in{" "}
-                      <span id="mix-fix-time">
-                        {fix.solve_time_ms.toFixed(1)} ms
-                      </span>
-                    </p>
-                  </div>
-                </details>
-
-                <div className="flex flex-wrap items-center gap-gutter-md">
-                  <button
-                    id="mix-apply-btn"
-                    type="button"
-                    onClick={applyFix}
-                    className="rounded-full bg-deep-green text-on-deep-green px-gutter-lg py-2.5 font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer"
-                  >
-                    Use this mix
-                  </button>
-                  <Link
-                    href={`/pile-twin?mass=${encodeURIComponent(String(Math.round(fix.total_mass_kg)))}&moisture=${encodeURIComponent(String(Math.round(fix.blend_properties.moist_pct)))}`}
-                    className="font-label text-label-md text-terracotta hover:underline"
-                  >
-                    Watch this pile for 45 days →
-                  </Link>
-                </div>
+                            {byId.get(id)?.name ?? id}
+                          </td>
+                          <td
+                            data-col="before"
+                            className="py-2.5 pr-4 font-mono text-on-surface-variant"
+                          >
+                            {before.toFixed(2)} kg
+                          </td>
+                          <td
+                            data-col="after"
+                            className="py-2.5 pr-4 font-mono text-ink"
+                          >
+                            {(after as number).toFixed(2)} kg
+                          </td>
+                          <td
+                            data-col="added"
+                            className="py-2.5 font-mono text-good font-medium"
+                          >
+                            + {(added > 0 ? added : 0).toFixed(2)} kg
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            )}
-          </section>
-        )}
+
+              <p className="font-mono text-body-sm text-on-surface-variant tabular-nums">
+                After the fix: C:N{" "}
+                <span id="mix-fix-cn" className="text-ink">
+                  {fix.blend_properties.cn.toFixed(1)} : 1
+                </span>{" "}
+                · moisture{" "}
+                <span id="mix-fix-moist" className="text-ink">
+                  {fix.blend_properties.moist_pct.toFixed(1)} %
+                </span>{" "}
+                ·{" "}
+                <span id="mix-fix-grade" className="text-ink">
+                  {gradeLabel(fix.blend_properties.heuristic_grade)}
+                </span>{" "}
+                · total{" "}
+                <span id="mix-fix-total" className="text-ink">
+                  {fmt(fix.total_mass_kg)} kg
+                </span>
+              </p>
+
+              <details className="rounded-lg bg-surface-container border border-outline-variant/60 p-4">
+                <summary className="font-label text-label-md text-deep-green cursor-pointer">
+                  How much room is left
+                </summary>
+                <div className="pt-3 flex flex-col gap-3">
+                  <dl
+                    id="mix-fix-slack"
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm tabular-nums"
+                  >
+                    {Object.entries(fix.slack_analysis).map(([k, v]) => (
+                      <div
+                        key={k}
+                        data-row=""
+                        className="flex items-center justify-between gap-2 bg-surface-container-low rounded-lg px-3 py-2"
+                      >
+                        <dt
+                          data-col="label"
+                          className="text-on-surface-variant"
+                        >
+                          {k}
+                        </dt>
+                        <dd data-col="value" className="font-mono text-ink">
+                          {(v as number).toFixed(1)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="text-label-sm font-mono text-on-surface-variant tabular-nums">
+                    <span id="mix-fix-status">
+                      {fix.status_message || "optimal"}
+                    </span>{" "}
+                    · solved in{" "}
+                    <span id="mix-fix-time">
+                      {fix.solve_time_ms.toFixed(1)} ms
+                    </span>
+                  </p>
+                </div>
+              </details>
+
+              <div className="flex flex-wrap items-center gap-gutter-md">
+                <button
+                  id="mix-apply-btn"
+                  type="button"
+                  onClick={applyFix}
+                  className="rounded-full bg-deep-green text-on-deep-green px-gutter-lg py-2.5 font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  Use this mix
+                </button>
+                <Link
+                  href={`/pile-twin?mass=${encodeURIComponent(String(Math.round(fix.total_mass_kg)))}&moisture=${encodeURIComponent(String(Math.round(fix.blend_properties.moist_pct)))}`}
+                  className="font-label text-label-md text-terracotta hover:underline"
+                >
+                  Watch this pile for 45 days →
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

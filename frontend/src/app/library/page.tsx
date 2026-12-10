@@ -213,20 +213,20 @@ function ScrapsContent() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-outline-variant text-label-md text-on-surface-variant">
-                          <th className="py-2 pr-3">Scrap</th>
-                          <th className="py-2 pr-3">Type</th>
-                          <th className="py-2 pr-3">C:N</th>
-                          <th className="py-2 pr-3">Wetness</th>
-                          <th className="py-2 pr-3">N %</th>
-                          <th className="py-2 pr-3">P %</th>
-                          <th className="py-2 pr-3">K %</th>
+                        <tr className="border-b border-outline-variant text-label-sm text-on-surface-variant whitespace-nowrap">
+                          <th className="py-2 pr-2.5">Scrap</th>
+                          <th className="py-2 pr-2.5">Type</th>
+                          <th className="py-2 pr-2.5">C:N</th>
+                          <th className="py-2 pr-2.5">Wetness</th>
+                          <th className="py-2 pr-2.5">N %</th>
+                          <th className="py-2 pr-2.5">P %</th>
+                          <th className="py-2 pr-2.5">K %</th>
                           <th className="py-2">pH shift</th>
                         </tr>
                       </thead>
                       <tbody
                         id="lib-list"
-                        className="divide-y divide-outline-variant/40 text-body-sm"
+                        className="divide-y divide-outline-variant/40 text-body-sm tabular-nums"
                       >
                         {shown.map((f) => {
                           const cn = cnRatio(f);
@@ -247,7 +247,7 @@ function ScrapsContent() {
                               }}
                               className="hover:bg-surface-container transition-colors cursor-pointer"
                             >
-                              <td className="py-3 pr-3">
+                              <td className="py-3 pr-2.5">
                                 <div className="flex flex-col">
                                   <span
                                     data-col="name"
@@ -263,7 +263,7 @@ function ScrapsContent() {
                                   </span>
                                 </div>
                               </td>
-                              <td className="py-3 pr-3">
+                              <td className="py-3 pr-2.5">
                                 <span
                                   data-col="group"
                                   className={`rounded-full px-2.5 py-0.5 text-label-sm font-medium ${
@@ -275,7 +275,7 @@ function ScrapsContent() {
                                   {green ? "Green" : "Brown"}
                                 </span>
                               </td>
-                              <td className="py-3 pr-3">
+                              <td className="py-3 pr-2.5">
                                 <div className="flex flex-col">
                                   <span
                                     data-col="cn"
@@ -293,9 +293,9 @@ function ScrapsContent() {
                                   </span>
                                 </div>
                               </td>
-                              <td className="py-3 pr-3">
-                                <div className="flex items-center gap-2 min-w-[96px]">
-                                  <div className="w-16 h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                              <td className="py-3 pr-2.5">
+                                <div className="flex items-center gap-1.5 min-w-[78px]">
+                                  <div className="w-10 h-1.5 rounded-full bg-surface-container-high overflow-hidden shrink-0">
                                     <div
                                       data-col="moist-bar"
                                       style={{
@@ -309,7 +309,7 @@ function ScrapsContent() {
                                   </div>
                                   <span
                                     data-col="moist"
-                                    className="font-mono text-ink whitespace-nowrap"
+                                    className="font-mono text-ink whitespace-nowrap text-label-sm"
                                   >
                                     {f.moist_pct.toFixed(0)} %
                                   </span>
@@ -317,25 +317,25 @@ function ScrapsContent() {
                               </td>
                               <td
                                 data-col="n"
-                                className="py-3 pr-3 font-mono text-ink"
+                                className="py-3 pr-2.5 font-mono text-ink text-label-sm"
                               >
                                 {f.N_pct.toFixed(2)}
                               </td>
                               <td
                                 data-col="p"
-                                className="py-3 pr-3 font-mono text-ink"
+                                className="py-3 pr-2.5 font-mono text-ink text-label-sm"
                               >
                                 {f.P_pct.toFixed(2)}
                               </td>
                               <td
                                 data-col="k"
-                                className="py-3 pr-3 font-mono text-ink"
+                                className="py-3 pr-2.5 font-mono text-ink text-label-sm"
                               >
                                 {f.K_pct.toFixed(2)}
                               </td>
                               <td
                                 data-col="ph-shift"
-                                className="py-3 font-mono text-ink"
+                                className="py-3 font-mono text-ink text-label-sm whitespace-nowrap"
                               >
                                 {f.dph === 0
                                   ? "0"
@@ -399,10 +399,10 @@ function ScrapsContent() {
                         : "Brown: brings carbon and air. Soaks up wetness and stops smells."}
                     </p>
 
-                    <dl className="divide-y divide-outline-variant/40 text-body-sm">
-                      <div className="py-1.5 flex items-center justify-between">
-                        <dt className="text-on-surface-variant">C:N</dt>
-                        <dd id="ld-cn" className="font-mono text-ink">
+                    <dl className="divide-y divide-outline-variant/40 text-body-sm tabular-nums">
+                      <div className="py-1.5 flex items-center justify-between gap-4">
+                        <dt className="text-on-surface-variant shrink-0">C:N</dt>
+                        <dd id="ld-cn" className="font-mono text-ink text-right">
                           {Number.isFinite(cn) ? `${fmtCn(cn)} : 1` : "–"} (
                           {cnLabel(cn)})
                         </dd>

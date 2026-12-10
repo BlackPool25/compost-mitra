@@ -1,10 +1,50 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const HERO_BALCONY_IMAGE =
-  "https://lh3.googleusercontent.com/aida/ALJJyrAsP0ezxvyMSefNE6-ndXgtlBVRUUh-MlEPa6EuoGUat6BoCfoN7beSeH2M0NwlCFvIPptEhn9kvL9zsQk_kZM3C8ejmV2FGvMaWgRQYU_JkgwZ3Nh7avC8N8xywlaIa7DrtAwwWHKReNDjZ5dEfB7kIpJD1v1hcUc0y38HKGV-xNzbmcd8tv4YBtwZ2DF3oYTHAmQOGgnxCEJhdqARpO7rIhBzuCNiSYOapxQ0VTh30mdnBktVNQ";
+  "https://lh3.googleusercontent.com/aida/ALJJyrBvzW6P2sJfrVJDFgeH783-PFw_4roXOC2RCv9Xc9i_FXjkXTdZJlMG7dcPVkbtQKTYJXMuiiINstt4IUC3NiyjJ-T-28C5LVmF8yt2V9h0nyNFKlRpFX7UiauvsmdoMVeKOhOxpg_z2fqwHu1O-KDIzrxuAO-TrLjMEXe-b9_nRowQMkn2KAYDdepxCdOx4YUzekp73WlJvl-wsbtwnUG-3SdFZgtJ3YteXLv2EdRVEigL2bq0aw";
 
 export const HERO_TIMELAPSE_IMAGE =
-  "https://lh3.googleusercontent.com/aida/ALJJyrALMxxSCNzapSsJGbl2U81rkHlj3g1jwqpIGcHaSB98eO2jERE1fSZVVhB_F4RzPov7xSq6wvvWp-jySnG5i-_Fw2M9j0jGD1sLHiDf4Pbt7WsdmxXuhRxMYXplTJ-klVDZcBtatEtAjYhh5Y1Znc8V4CnAq9Y4FTBQRtVg08Lhimi56idhhQYb3K53S4phF0DgrlfmMHsSCi9GcWhx2HDTMxGGCviDqb4FgDGEy7tvuScoKTY";
+  "https://lh3.googleusercontent.com/aida/ALJJyrCOprtesgn7zEqRTguFsnU4-sMcaNP164xaBHHlmMgJ8TYSlXHDQBXNkTWkiDHOpvfiCSdvKPqkofovF6rFlqjV0E9rRLZLBTCVunQfISmbrZfYQK7jYBnRyY6go-iic_e3lk8yKCthAik4AQDvKGWlYVB5AYLw8CRRcv1B4e_av0Iz4NtS-xu5fxq3O0dldZRQxjGilY2t_Ncv2uKzTriXeVsSSIj5WQMxPmz0Noi5k421bes";
+
+export const HERO_BALCONY_FALLBACK = "/images/hero-balcony.jpg";
+export const HERO_TIMELAPSE_FALLBACK = "/images/timelapse-preview.jpg";
+
+/** Renders primary src (e.g. Stitch URL) and falls back cleanly if blocked/unauthenticated. */
+export function FallbackImg({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+}: {
+  src: string;
+  fallbackSrc: string;
+  alt: string;
+  className?: string;
+}) {
+  const [activeSrc, setActiveSrc] = useState(src);
+  const ref = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0 && activeSrc !== fallbackSrc) {
+      setActiveSrc(fallbackSrc);
+    }
+  }, [activeSrc, fallbackSrc]);
+
+  return (
+    <img
+      ref={ref}
+      src={activeSrc}
+      alt={alt}
+      className={className}
+      onError={() => {
+        if (activeSrc !== fallbackSrc) setActiveSrc(fallbackSrc);
+      }}
+    />
+  );
+}
 
 export interface SavedPile {
   masses?: Record<string, number>;
@@ -71,8 +111,9 @@ export function PageBanner({
 }) {
   return (
     <section className="relative h-[200px] w-full overflow-hidden flex items-end pb-6 cm-px">
-      <img
+      <FallbackImg
         src={HERO_BALCONY_IMAGE}
+        fallbackSrc={HERO_BALCONY_FALLBACK}
         alt="Painted balcony scene"
         className="absolute inset-0 w-full h-full object-cover"
       />
@@ -156,6 +197,7 @@ export function CardWrapper({
   id,
   flipped,
   minHeightClass = "min-h-[380px]",
+  paddingClass = "p-gutter-xl",
   front,
   back,
   dataRow,
@@ -163,6 +205,7 @@ export function CardWrapper({
   id?: string;
   flipped: boolean;
   minHeightClass?: string;
+  paddingClass?: string;
   front: ReactNode;
   back: ReactNode;
   dataRow?: boolean;
@@ -175,12 +218,12 @@ export function CardWrapper({
         className={`${minHeightClass} ${flipped ? "is-flipped" : ""}`}
       >
         <article
-          className={`front rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl shadow-md flex flex-col justify-between gap-gutter-md ${minHeightClass}`}
+          className={`front rounded-xl bg-surface-container-low border border-outline-variant ${paddingClass} shadow-md flex flex-col justify-between gap-gutter-md ${minHeightClass}`}
         >
           {front}
         </article>
         <article
-          className={`back rounded-xl bg-surface-container-low border border-outline-variant p-gutter-xl shadow-md flex flex-col justify-between gap-gutter-md ${minHeightClass}`}
+          className={`back rounded-xl bg-surface-container-low border border-outline-variant ${paddingClass} shadow-md flex flex-col justify-between gap-gutter-md ${minHeightClass}`}
         >
           {back}
         </article>

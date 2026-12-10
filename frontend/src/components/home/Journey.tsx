@@ -49,7 +49,7 @@ export function Journey() {
             <h3 className="font-headline text-headline-sm text-deep-green">
               {s.title}
             </h3>
-            <p className="text-body-md text-on-surface-variant">{s.text}</p>
+            <p className="text-body-md text-on-surface-variant text-pretty">{s.text}</p>
             <Link
               href={s.href}
               className="font-label text-label-md text-terracotta hover:underline mt-1 self-start"

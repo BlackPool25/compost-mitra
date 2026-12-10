@@ -61,7 +61,7 @@ export function HomeTwin({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-            <p className="text-body-md text-ink">
+            <p className="text-body-md text-ink tabular-nums">
               Peaks at{" "}
               <span id="home-twin-peak" className="font-mono font-medium">
                 {data.peak.toFixed(1)} °C
@@ -93,7 +93,7 @@ export function HomeTwin({
 
 const W = 720;
 const H = 232;
-const PAD = { l: 42, r: 14, t: 16, b: 28 };
+const PAD = { l: 42, r: 22, t: 18, b: 28 };
 
 function TwinMiniChart({ trajectory }: { trajectory: TwinPoint[] }) {
   const pts = trajectory.length
@@ -140,7 +140,7 @@ function TwinMiniChart({ trajectory }: { trajectory: TwinPoint[] }) {
           <text
             x={x(d)}
             y={H - 8}
-            textAnchor="middle"
+            textAnchor={d === 0 ? "start" : d === 45 ? "end" : "middle"}
             fontSize="11"
             fill="#544338"
             fontFamily="var(--f-mono), monospace"
@@ -182,10 +182,10 @@ function TwinMiniChart({ trajectory }: { trajectory: TwinPoint[] }) {
         strokeDasharray="6 4"
       />
       <text
-        x={W - PAD.r}
+        x={PAD.l + 8}
         y={yT(55) - 6}
-        textAnchor="end"
-        fontSize="11"
+        textAnchor="start"
+        fontSize="10"
         fill="#A9302A"
         fontFamily="var(--f-mono), monospace"
       >
