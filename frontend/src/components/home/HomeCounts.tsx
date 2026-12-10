@@ -31,12 +31,8 @@ export function HomeCounts({
     <section
       id="home-counts"
       aria-label="Built on real data"
-      className="max-w-[1200px] mx-auto py-gutter-xl cm-px text-center border-b border-outline-variant/40 flex flex-col gap-gutter-sm"
+      className="max-w-[1200px] mx-auto py-gutter-xl cm-px text-center border-b border-outline-variant/40"
     >
-      <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-deep-green">
-        Built on real{" "}
-        <span className="font-serif italic text-terracotta">data</span>
-      </h2>
       {loading && (
         <div
           id="home-counts-loading"
@@ -65,7 +61,7 @@ export function HomeCounts({
         </div>
       )}
       {!loading && !error && ready && (
-        <p id="home-counts-ready" className="text-body-lg text-ink text-balance">
+        <p id="home-counts-ready" className="text-body-lg text-ink text-balance tabular-nums">
           Built on{" "}
           <span
             id="home-n-ingredients"
@@ -73,14 +69,14 @@ export function HomeCounts({
           >
             {data.ingredients}
           </span>{" "}
-          kitchen and garden scraps with lab values,{" "}
+          scraps with lab values,{" "}
           <span
             id="home-n-plants"
             className="font-headline text-headline-sm text-deep-green font-normal"
           >
             {data.plants}
           </span>{" "}
-          balcony plants with nutrient targets, and{" "}
+          balcony plants, and{" "}
           <span
             id="home-n-rows"
             className="font-headline text-headline-sm text-deep-green font-normal"

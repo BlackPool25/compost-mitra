@@ -97,7 +97,7 @@ module.exports = {
         "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.1px", fontWeight: "500" }],
         "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "500" }],
         "lab-mono": ["13px", { lineHeight: "20px", letterSpacing: "0px", fontWeight: "400" }],
-        "lab-mono-sm": ["11px", { lineHeight: "16px", letterSpacing: "0px", fontWeight: "400" }],
+        "lab-mono-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.1px", fontWeight: "400" }],
       },
       transitionDuration: {
         "state-change": "150ms",

@@ -52,10 +52,11 @@ export function RecipeCard({
       dataRow
       flipped={flipped}
       minHeightClass="min-h-[520px]"
+      paddingClass="p-gutter-lg"
       front={
         <>
-          <div className="flex flex-col gap-gutter-md">
-            <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-gutter-md min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   data-col="rank"
@@ -74,14 +75,14 @@ export function RecipeCard({
                 fits{" "}
                 <span
                   data-col="score"
-                  className="rounded-full bg-good-container text-on-good-container px-2.5 py-0.5 font-mono font-medium"
+                  className="rounded-full bg-good-container text-on-good-container px-2.5 py-0.5 font-mono font-medium tabular-nums"
                 >
                   {recipe.score_pct.toFixed(1)} %
                 </span>
               </span>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 min-w-0">
               <span className="text-label-md font-medium text-on-surface-variant">
                 Mix this
               </span>
@@ -94,16 +95,16 @@ export function RecipeCard({
                     <li
                       key={id}
                       data-row=""
-                      className="rounded-lg bg-surface-container px-3 py-2 flex flex-col gap-1"
+                      className="rounded-lg bg-surface-container px-3 py-2 flex flex-col gap-1 min-w-0"
                     >
-                      <div className="flex items-center justify-between gap-2 text-body-sm">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-body-sm">
                         <span
                           data-col="name"
-                          className="font-medium text-ink"
+                          className="font-medium text-ink truncate"
                         >
                           {names[id] ?? id}
                         </span>
-                        <span className="font-mono text-ink shrink-0">
+                        <span className="font-mono text-ink shrink-0 tabular-nums text-label-sm">
                           <span data-col="amount">
                             {qty.toFixed(1)} {unit}
                           </span>{" "}
