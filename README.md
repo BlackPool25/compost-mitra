@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <img alt="104 tests passing" src="https://img.shields.io/badge/tests-104%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="107 tests passing" src="https://img.shields.io/badge/tests-107%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Holdout balanced accuracy 0.876" src="https://img.shields.io/badge/holdout%20balanced%20accuracy-0.876-B4531A?style=flat-square&labelColor=1F3D2B">
   <img alt="452 lab samples from 46 batches" src="https://img.shields.io/badge/lab%20samples-452%20%C2%B7%2046%20batches-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Offline first" src="https://img.shields.io/badge/offline-no%20network-1F3D2B?style=flat-square&labelColor=3F6B2E">
@@ -52,6 +52,13 @@ Most composting advice is a poster in a break room. Add browns. Turn it. Wait.
 It does not tell you that your bucket is mostly water, that the coffee grounds matter more to the C/N than the peels do, or that the pile you are about to spread will stop tomato seeds from sprouting. Composting fails quietly, and by the time it smells, the useful moment has passed.
 
 CompostMitra is built for that moment. It takes the scraps you actually have, computes the mix you should build, models the 45 days that follow, and tells you when the compost is biologically finished instead of merely dark. Everything runs on one laptop, with no account and no network.
+
+### Does it run on another machine?
+
+- Needs Docker and Compose only. Python 3.11 and Node 24 images, `linux/amd64` and `linux/arm64` wheels.
+- Ports 3000 (API) and 8080 (UI) are defaults. If either is taken, set `API_PORT`, `UI_PORT` and `NEXT_PUBLIC_API_URL` together — the compose file comments show the one-liner.
+- `curl localhost:3000/api/health` now reports `model.loaded`, the estimator keys, and the first 16 hex of the pickle's SHA-256, so a deployment can prove it loaded the artifact it shipped.
+- The 1 MB model is committed at `models/compost_models.pkl`; the numeric stack is pinned (scikit-learn 1.5.1, XGBoost 2.1.1, NumPy 2.4.6, SciPy 1.17.1) because a pickle is only portable across the versions that wrote it.
 
 ## What it does
 
@@ -194,7 +201,7 @@ Verify the core before trusting the UI:
 ```bash
 python scripts/blender.py --cornell-check          # CN=30.0 PASS (28–32)
 python scripts/datacheck.py --strict data/clean/*.csv data/ingredients.csv data/plants.csv
-python -m pytest tests/ -q                         # 104 passed
+python -m pytest tests/ -q                         # 107 passed
 ```
 
 </details>
@@ -221,7 +228,7 @@ python -m pytest tests/ -q                         # 104 passed
 │   └── plants.csv             15 plants, nutrient bands, P-cap
 ├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
 │                              ready-check, plants, library, impact
-├── tests/                     104 tests, including a causal-wording guard
+├── tests/                     107 tests, including a causal-wording guard
 └── docs/                      architecture, data contract, ADRs, holdout notes
 ```
 

@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.blender import blend
+from scripts.score_maturity import _rule_fallback_score
 from scripts.optimize import (
     load_plant_needs,
     load_ingredients,
@@ -94,15 +95,22 @@ def predict_blend_ml(
     }])
 
     if not models:
+        gi = round(_rule_fallback_score(compost) * 100.0, 1)
+        p = round(min(0.95, gi / 100.0), 4)
         return {
             "inputs": {"day": day, "temp": temp, "moist_pct": moist_pct, "ph": ph},
-            "rf": {"p_mature": 0.72, "is_mature": True, "gi_estimate": 84.5},
-            "xgb": {"p_mature": 0.68, "is_mature": True},
-            "consensus": "Simulated ML consensus: Pile approaches humic biological maturity (GI >= 80%)",
+            "mode": "rule",
+            "rf": {"p_mature": p, "is_mature": bool(p >= 0.50), "gi_estimate": gi},
+            "xgb": {"p_mature": p, "is_mature": bool(p >= 0.50)},
+            "consensus": (
+                "Rule estimate: the model artifact is unavailable, so this is the "
+                "stoichiometric gate score, not a model prediction."
+            ),
         }
 
     res: Dict[str, Any] = {
         "inputs": {"day": day, "temp": temp, "moist_pct": moist_pct, "ph": ph},
+        "mode": "model",
     }
     rf_prob = 0.5
     xgb_prob = 0.5

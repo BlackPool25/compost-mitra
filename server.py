@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import sys
 import base64
+import hashlib
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -38,6 +39,21 @@ from scripts.score_maturity import score_pile_monitoring
 # Nursery value of finished compost (Rs per kg) — mirrors
 # frontend/src/components/impact/estimate.ts RS_PER_KG (from scripts/optimize.py).
 RS_PER_KG_FINISHED_COMPOST = 22.5
+MODEL_PKL = REPO_ROOT / "models" / "compost_models.pkl"
+
+
+def _model_status() -> Dict[str, Any]:
+    """Prove which artifact the running image actually loaded."""
+    models = get_cached_models()
+    digest = None
+    if MODEL_PKL.exists():
+        digest = hashlib.sha256(MODEL_PKL.read_bytes()).hexdigest()[:16]
+    return {
+        "path": "models/compost_models.pkl",
+        "loaded": models is not None,
+        "estimators": sorted(models) if models else [],
+        "sha256_16": digest,
+    }
 
 app = FastAPI(
     title="CompostMitra 2.0 API",
@@ -155,9 +171,10 @@ def health_check() -> Dict[str, Any]:
       "status": "healthy",
       "service": "CompostMitra 2.0",
       "version": "2.0.0",
-      "frontend": "React 19 + Tailwind PWA",
+      "frontend": "React 18 + Tailwind PWA",
       "server": "FastAPI + Uvicorn",
       "offline_ready": True,
+      "model": _model_status(),
       "endpoints": [
         "GET /api/health",
         "GET /api/ingredients",

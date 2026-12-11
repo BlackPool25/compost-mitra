@@ -130,6 +130,7 @@ export interface Recipe {
   contributions: RecipeContributions;
   ml_prediction: {
     inputs: { day: number; temp: number; moist_pct: number; ph: number };
+    mode?: string;
     rf: { p_mature: number; is_mature: boolean; gi_estimate: number };
     xgb: { p_mature: number; is_mature: boolean };
     consensus: string;
