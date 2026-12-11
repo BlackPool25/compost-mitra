@@ -11,7 +11,7 @@
 # Usage:
 #   docker compose up --build                                     # FULL STACK (single test command)
 #   API_PORT=13000 UI_PORT=18080 NEXT_PUBLIC_API_URL=http://localhost:13000 \
-#     docker compose up --build                                   # when 3000/8080 are taken
+#     docker compose up --build                                   # when 8420/8421 are taken
 #   docker compose up --build app                                 # backend API only (host :8420)
 #   NEXT_PUBLIC_API_URL=http://<host-lan-ip>:8420 docker compose up --build   # LAN / classroom
 #   docker compose --profile gates up --build --abort-on-container-exit       # M1 verification gates

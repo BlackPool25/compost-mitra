@@ -56,7 +56,7 @@ CompostMitra is built for that moment. It takes the scraps you actually have, co
 ### Does it run on another machine?
 
 - Needs Docker and Compose only. Python 3.11 and Node 24 images, `linux/amd64` and `linux/arm64` wheels.
-- Ports 3000 (API) and 8080 (UI) are defaults. If either is taken, set `API_PORT`, `UI_PORT` and `NEXT_PUBLIC_API_URL` together — the compose file comments show the one-liner.
+- Ports 8420 (API) and 8421 (UI) are defaults. If either is taken, set `API_PORT`, `UI_PORT` and `NEXT_PUBLIC_API_URL` together — the compose file comments show the one-liner.
 - `curl localhost:8420/api/health` now reports `model.loaded`, the estimator keys, and the first 16 hex of the pickle's SHA-256, so a deployment can prove it loaded the artifact it shipped.
 - The 1 MB model is committed at `models/compost_models.pkl`; the numeric stack is pinned (scikit-learn 1.5.1, XGBoost 2.1.1, NumPy 2.4.6, SciPy 1.17.1) because a pickle is only portable across the versions that wrote it.
 
