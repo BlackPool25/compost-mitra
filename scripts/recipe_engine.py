@@ -27,6 +27,8 @@ import pandas as pd
 
 from scripts.blender import blend
 from scripts.score_maturity import _rule_fallback_score
+
+UNIT_TO_KG = {"kg": 1.0, "grams": 0.001, "handfuls": 0.05, "cups": 0.15}
 from scripts.optimize import (
     load_plant_needs,
     load_ingredients,
@@ -145,8 +147,12 @@ def predict_blend_ml(
 
     both_mature = (rf_prob >= 0.50) and (xgb_prob >= 0.50)
     both_immature = (rf_prob < 0.50) and (xgb_prob < 0.50)
-    if both_mature:
-        res["consensus"] = f"Both RF ({rf_prob*100:.0f}%) and XGBoost ({xgb_prob*100:.0f}%) confirm biological maturity (GI >= 80%). The compost is cured and safe for plant roots."
+    gi_estimate = res["rf"].get("gi_estimate")
+    if both_mature and gi_estimate is not None and gi_estimate >= 80.0:
+        res["consensus"] = f"Both RF ({rf_prob*100:.0f}%) and XGBoost ({xgb_prob*100:.0f}%) lean mature, and the GI estimate is {gi_estimate:.0f}, at or above the 80 line. Confirm with the 2-day sprout test before use."
+    elif both_mature:
+        gi_text = f"{gi_estimate:.0f}" if gi_estimate is not None else "unavailable"
+        res["consensus"] = f"Both models lean mature (RF {rf_prob*100:.0f}%, XGB {xgb_prob*100:.0f}%), but the GI estimate is {gi_text}, below 80. Run the 2-day sprout test before using it."
     elif both_immature:
         res["consensus"] = f"Both models indicate pile requires additional curing (RF {rf_prob*100:.0f}%, XGB {xgb_prob*100:.0f}%). Germination index remains below 80% phytotoxicity threshold."
     else:
@@ -290,6 +296,13 @@ def optimize_recipes(
           "active_unit": str,
         }
     """
+    aliases = {"grass": "grass_clippings", "veg_scraps": "vegetable_scraps"}
+    normalized_inventory: Dict[str, float] = {}
+    for item_id, amount in waste_inventory.items():
+        canonical = aliases.get(item_id, item_id)
+        normalized_inventory[canonical] = normalized_inventory.get(canonical, 0.0) + amount
+    waste_inventory = normalized_inventory
+
     catalog = load_ingredients()
     plant_demands = load_plant_needs(plant_id)
     models = get_cached_models()
@@ -310,9 +323,11 @@ def optimize_recipes(
         for ing_id in waste_inventory
         if ing_id in catalog and not _is_forbidden(ing_id, catalog)
     )
-    if not pool:
-        # Fallback to general household kitchen scraps if none provided
-        pool = ["vegetable_scraps", "coffee_grounds", "banana_peel", "dry_leaves", "eggshell"]
+    if len(pool) < 2:
+        raise ValueError(
+            "Provide at least two usable scraps from the ingredient catalog; "
+            "a single scrap cannot be balanced into a compost recipe."
+        )
 
     pool = pool[:MAX_LATTICE_POOL]
     n_pool = len(pool)
@@ -425,7 +440,8 @@ def optimize_recipes(
             break
 
     # Build final response structure
-    total_input_amount = sum(waste_inventory.values()) or 5.0
+    total_input_amount = sum(waste_inventory.values())
+    total_kg = total_input_amount * UNIT_TO_KG.get(active_unit, 1.0)
     top_recipes = []
 
     for rank, (score, cos_sim, weights, compost) in enumerate(unique, start=1):
@@ -433,13 +449,19 @@ def optimize_recipes(
             ing_id: round(w * total_input_amount, 1)
             for ing_id, w in weights.items()
         }
-        recipe_meta = {"total_waste_kg": total_input_amount, "pots": 4}
+        recipe_meta = {"total_waste_kg": total_kg, "pots": 4}
         life_benefits = benefits(recipe_meta)
         loo_deltas = compute_loo_deltas(weights, plant_demands, catalog, score)
         ml_prediction = predict_blend_ml(compost, models, day=day, temp=temp)
 
+        phi_p = max(0.0, (compost["p"] - p_cap) / p_cap) ** 2 if p_cap > 0 else 0.0
+        p_note = (
+            "within the plant's phosphorus cap."
+            if phi_p == 0.0
+            else f"but phosphorus {compost['p']:.2f}% is above the {p_cap:.2f}% cap."
+        )
         if rank == 1:
-            why_chosen = f"Highest stoichiometric synergy: achieves {round(cos_sim*100, 1)}% angular cosine match with {plant_demands['plant_id'].capitalize()}'s N-P-K appetite. Locked at Cornell C:N {round(compost['cn'], 1)}:1 with zero phytotoxic phosphorus penalty."
+            why_chosen = f"Highest stoichiometric synergy: achieves {round(cos_sim*100, 1)}% angular cosine match with {plant_demands['plant_id'].capitalize()}'s N-P-K appetite. Locked at Cornell C:N {round(compost['cn'], 1)}:1, {p_note}"
         elif rank == 2:
             why_chosen = f"Low-effort kitchen alternate: maximizes use of wet organic scraps while requiring minimal dry bulking matter ({round(compost['moist_pct'], 1)}% moisture) for rapid thermophilic activation."
         else:

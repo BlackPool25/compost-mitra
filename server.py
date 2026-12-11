@@ -12,7 +12,7 @@ import sys
 import base64
 import hashlib
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -88,27 +88,29 @@ class BalanceWasteRequest(BaseModel):
 
 
 class SimulationRequest(BaseModel):
-    wet_mass_kg: float = 20.0
-    moisture_pct: float = 58.0
-    duration_days: float = 45.0
-    ambient_temp_c: float = 26.0
-    insulation: str = "moderate"
+    wet_mass_kg: float = Field(20.0, ge=5, le=200)
+    moisture_pct: float = Field(58.0, ge=30, le=80)
+    duration_days: float = Field(45.0, ge=10, le=90)
+    ambient_temp_c: float = Field(26.0, ge=0, le=45)
+    insulation: Literal["low", "moderate", "high"] = "moderate"
 
 
 class OptimizeRecipesRequest(BaseModel):
     plant_id: str = Field("tomato", description="Target plant ID from plants.csv")
     waste_inventory: Dict[str, float] = Field(..., description="Available wastes and quantities")
-    unit: str = Field("handfuls", description="Volumetric or weight unit: handfuls, cups, grams, kg")
-    k: int = Field(3, description="Number of top recipes to return")
-    day: Optional[float] = Field(35.0, description="Pile curing cycle day for ML maturity evaluation")
-    temp: Optional[float] = Field(28.0, description="Pile core temperature in Celsius")
+    unit: Literal["handfuls", "cups", "grams", "kg"] = Field(
+        "handfuls", description="Volumetric or weight unit: handfuls, cups, grams, kg"
+    )
+    k: int = Field(3, ge=1, le=10, description="Number of top recipes to return")
+    day: Optional[float] = Field(35.0, ge=0, le=365, description="Pile curing cycle day for ML maturity evaluation")
+    temp: Optional[float] = Field(28.0, ge=0, le=90, description="Pile core temperature in Celsius")
 
 
 class MLPredictRequest(BaseModel):
-    day: float = Field(21.0, description="Day of composting cycle")
-    temp: float = Field(32.0, description="Core pile temperature in Celsius")
-    moist_pct: float = Field(55.0, description="Moisture percentage")
-    ph: float = Field(6.8, description="Compost pH level")
+    day: float = Field(21.0, ge=0, le=365, description="Day of composting cycle")
+    temp: float = Field(32.0, ge=0, le=90, description="Core pile temperature in Celsius")
+    moist_pct: float = Field(55.0, ge=0, le=100, description="Moisture percentage")
+    ph: float = Field(6.8, ge=0, le=14, description="Compost pH level")
 
 
 class CarbonLedgerRequest(BaseModel):
@@ -132,10 +134,10 @@ class VisionEstimateRequest(BaseModel):
         default=None, description="Alias for slot (browser-fallback compat)"
     )
     container_volume_liters: float = Field(
-        default=5.0, description="Reference container volume in litres"
+        default=5.0, gt=0, le=10000, description="Reference container volume in litres"
     )
     fill_fraction: Optional[float] = Field(
-        default=None, description="Visible fill fraction 0-1 for slot mode (default 0.39)"
+        default=None, ge=0, le=1, description="Visible fill fraction 0-1 for slot mode (default 0.39)"
     )
 
 
@@ -148,8 +150,8 @@ class DoseRequest(BaseModel):
     blend: Optional[Dict[str, float]] = Field(
         default=None, description="Alias for weights (browser-fallback compat)"
     )
-    dose_fresh_g: float = Field(default=500.0, description="Fresh compost dose in grams per pot")
-    pots: int = Field(default=1, description="Number of companion pots")
+    dose_fresh_g: float = Field(default=500.0, ge=0, le=10000, description="Fresh compost dose in grams per pot")
+    pots: int = Field(default=1, ge=1, le=1000, description="Number of companion pots")
 
 
 class EsgCertificateRequest(BaseModel):
@@ -218,6 +220,13 @@ def get_plants() -> Dict[str, Any]:
 def calculate_blend(req: BlendRequest) -> Dict[str, Any]:
     """Calculate deterministic Cornell mass-balance stoichiometry."""
     try:
+        if any(
+            (not isinstance(v, (int, float)))
+            or v != v
+            or v in (float("inf"), float("-inf"))
+            for v in req.weights.values()
+        ):
+            raise HTTPException(status_code=400, detail="Weights must be finite numbers.")
         catalog = load_catalog()
         result = blend(req.weights, catalog)
         return {"success": True, "blend": result}

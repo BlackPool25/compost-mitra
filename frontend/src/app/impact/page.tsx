@@ -56,6 +56,8 @@ interface Carbon {
   composting: number;
   soil: number;
   fert: number;
+  compost?: number;
+  rupees?: number;
   server: boolean;
 }
 
@@ -190,6 +192,8 @@ function ImpactContent() {
                 "fert",
                 "fertOffsetMo"
               );
+              const compost = pick("finished_compost_mass_kg");
+              const rupees = pick("rupees", "nursery_value_rs");
               if (
                 [landfill, composting, soil, fert].some(
                   (n) => !Number.isFinite(n)
@@ -203,7 +207,15 @@ function ImpactContent() {
                   server: false,
                 });
               } else {
-                setCarbon({ landfill, composting, soil, fert, server: true });
+                setCarbon({
+                  landfill,
+                  composting,
+                  soil,
+                  fert,
+                  compost: Number.isFinite(compost) ? compost : undefined,
+                  rupees: Number.isFinite(rupees) ? rupees : undefined,
+                  server: true,
+                });
               }
             })
             .catch(() => {
@@ -268,8 +280,8 @@ function ImpactContent() {
       ? gradeLabel(props.heuristic_grade)
       : "–";
 
-  const compostKg = wasteKg * 0.5;
-  const rupees = compostKg * 22.5;
+  const compostKg = carbon?.compost ?? wasteKg * 0.5;
+  const rupees = carbon?.rupees ?? compostKg * 22.5;
   const net = carbon
     ? carbon.landfill - carbon.composting + carbon.soil + carbon.fert
     : NaN;

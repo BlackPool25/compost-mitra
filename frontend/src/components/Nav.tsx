@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getHealth } from "../lib/api";
 import { NAV_LINKS } from "./brand";
 import {
   PILE_EVENT,
@@ -14,27 +13,11 @@ import {
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [online, setOnline] = useState<boolean | null>(null);
   const [pile, setPile] = useState<SavedPile | null>(null);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    let alive = true;
-    const check = () => {
-      getHealth()
-        .then(() => alive && setOnline(true))
-        .catch(() => alive && setOnline(false));
-    };
-    check();
-    const timer = setInterval(check, 30_000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     const sync = () => setPile(readSavedPile());
@@ -115,28 +98,8 @@ export default function Nav() {
           </button>
         </div>
 
-        {/* Right status + pile chip */}
+        {/* Right pile chip */}
         <div className="pointer-events-auto flex items-center gap-gutter-sm shrink-0">
-          <span
-            id="cm-health"
-            role="status"
-            title={
-              online
-                ? "Server connected"
-                : online === false
-                  ? "Server unreachable"
-                  : "Checking server"
-            }
-            className={`inline-flex items-center rounded-full bg-surface-container-low/90 backdrop-blur-sm border border-outline-variant/60 px-3 py-1.5 font-label text-label-md shadow-sm ${
-              online === true
-                ? "text-good"
-                : online === false
-                  ? "text-warning"
-                  : "text-on-surface-variant"
-            }`}
-          >
-            ● {online === true ? "Connected" : online === false ? "Offline" : "Checking"}
-          </span>
           <Link
             id="cm-pile-chip"
             href={pileHref}

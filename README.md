@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <img alt="107 tests passing" src="https://img.shields.io/badge/tests-107%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
+  <img alt="129 tests passing" src="https://img.shields.io/badge/tests-129%20passing-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Holdout balanced accuracy 0.876" src="https://img.shields.io/badge/holdout%20balanced%20accuracy-0.876-B4531A?style=flat-square&labelColor=1F3D2B">
   <img alt="452 lab samples from 46 batches" src="https://img.shields.io/badge/lab%20samples-452%20%C2%B7%2046%20batches-3F6B2E?style=flat-square&labelColor=1F3D2B">
   <img alt="Offline first" src="https://img.shields.io/badge/offline-no%20network-1F3D2B?style=flat-square&labelColor=3F6B2E">
@@ -135,7 +135,7 @@ Validation uses 452 Hafsa–Kibria observations from 46 batches, with **six whol
 - Five seeds are swept; all five pass the gates.
 - The target is biological: `mature = 1 if GI ≥ 80`.
 - Gates are absolute: balanced accuracy ≥ 0.70 and PR-AUC ≥ 0.50.
-- Probabilities are **not calibrated** (Brier 0.107), so the UI uses verbal bands.
+- Probabilities are **not calibrated** (uncalibrated Brier 0.096; Platt-scaled 0.107), so the UI uses verbal bands.
 - No field trial has been run. Treat the model as a screening aid, not a certificate.
 
 </details>
@@ -201,7 +201,7 @@ Verify the core before trusting the UI:
 ```bash
 python scripts/blender.py --cornell-check          # CN=30.0 PASS (28–32)
 python scripts/datacheck.py --strict data/clean/*.csv data/ingredients.csv data/plants.csv
-python -m pytest tests/ -q                         # 107 passed
+python -m pytest tests/ -q                         # 129 passed
 ```
 
 </details>
@@ -228,7 +228,7 @@ python -m pytest tests/ -q                         # 107 passed
 │   └── plants.csv             15 plants, nutrient bands, P-cap
 ├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
 │                              ready-check, plants, library, impact
-├── tests/                     107 tests, including a causal-wording guard
+├── tests/                     129 tests, including a causal-wording guard
 └── docs/                      architecture, data contract, ADRs, holdout notes
 ```
 

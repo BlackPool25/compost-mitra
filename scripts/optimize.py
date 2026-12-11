@@ -621,7 +621,7 @@ def benefits(recipe: dict[str, Any]) -> dict[str, float]:
     kg_mo mirrors app.py Step 4: max(total_waste_kg * 4.0, pots * 0.5 * 2.2);
     rs_mo = kg_mo * 22.5; co2e = kg_mo * 0.45.
     """
-    meta = recipe if "recipe" in recipe else {}
+    meta = recipe if "total_waste_kg" in recipe else recipe.get("recipe", recipe)
     total_waste_kg = _to_float(meta.get("total_waste_kg", 10.0))
     pots = int(meta.get("pots", 4)) if str(meta.get("pots", 4)).strip() else 4
     kg_mo = round(max(total_waste_kg * KG_PER_WASTE_KG, pots * 0.5 * 2.2), 1)

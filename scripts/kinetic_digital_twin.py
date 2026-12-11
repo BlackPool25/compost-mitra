@@ -74,7 +74,9 @@ class SimulationResults:
                 2,
             ),
             "cumulative_co2_kg": round(float(self.cumulative_co2_kg[-1]), 2),
-            "pathogen_log_reduction": round(float(self.pathogen_log_reduction[-1]), 2),
+            "pathogen_log_reduction": round(
+                float(min(9.0, max(0.0, self.pathogen_log_reduction[-1]))), 2
+            ),
             "metadata": self.metadata,
             "trajectory": [
                 {
@@ -236,8 +238,14 @@ def simulate_composting_pile(
 
         # Evaporative moisture loss (kg/day)
         # Driven by saturated vapor pressure difference and biological temperature
-        p_sat = 610.78 * math.exp(17.27 * T / (T + 237.3))  # Pa
-        p_amb = 610.78 * math.exp(17.27 * ambient_temp_c / (ambient_temp_c + 237.3)) * 0.60
+        t_safe = max(-20.0, min(100.0, T))
+        amb_safe = max(-20.0, min(100.0, ambient_temp_c))
+        p_sat = 610.78 * math.exp(17.27 * t_safe / (t_safe + 237.3))  # Pa
+        p_amb = (
+            610.78
+            * math.exp(17.27 * amb_safe / (amb_safe + 237.3))
+            * 0.60
+        )
         delta_p = max(0.0, p_sat - p_amb)
         evap_rate_kg_day = (delta_p / 101325.0) * (volume_m3 * 1.5) * current_aeration
         evap_rate_kg_day = min(evap_rate_kg_day, W * 0.05)  # cap at 5% pile water per day

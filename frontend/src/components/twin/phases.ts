@@ -106,20 +106,15 @@ export function buildTimeline(res: TwinResult, phases: Phase[], duration: number
       });
     }
   }
-  // Day on which the pile first completes 3 consecutive days at >= 55 C.
-  let run = 0;
-  for (let i = 1; i < traj.length; i++) {
-    if (traj[i].temp_c >= 55) run += traj[i].day - traj[i - 1].day;
-    else run = 0;
-    if (run >= 3) {
-      items.push({
-        day: traj[i].day,
-        kind: "milestone",
-        title: "Pathogen-kill window complete",
-        detail: "The pile has now held 55 °C or more for three days in a row.",
-      });
-      break;
-    }
+  // Trust the backend PFRP flag; the returned trajectory is daily, so a
+  // fine-grid 2.5-day run can look like three samples here.
+  if (res.pfrp_compliant && traj.length > 0) {
+    items.push({
+      day: Math.min(traj[traj.length - 1].day, res.stabilization_day),
+      kind: "milestone",
+      title: "Pathogen-kill window complete",
+      detail: "The pile held 55 °C or more for three days in a row on the simulation grid.",
+    });
   }
   if (res.stabilization_day < duration) {
     items.push({

@@ -137,10 +137,10 @@ function TwinPage() {
   const verdict = data
     ? data.pfrp_compliant
       ? `Hot enough to kill germs: ${data.consecutive_days_above_55c.toFixed(
-          0
+          1
         )} days in a row above 55 °C.`
       : `Not hot enough yet: longest run ${data.consecutive_days_above_55c.toFixed(
-          0
+          1
         )} day(s) above 55 °C (needs 3 in a row).`
     : "Hot enough to kill germs: 4 days in a row above 55 °C.";
 
@@ -359,7 +359,7 @@ function TwinPage() {
                   <span className="text-body-sm text-on-surface-variant">
                     days at 55 °C or more · longest run{" "}
                     <span id="twin-run55" className="font-mono text-ink">
-                      {data.consecutive_days_above_55c.toFixed(0)} days
+                      {data.consecutive_days_above_55c.toFixed(1)} days
                     </span>
                   </span>
                 </div>
@@ -504,8 +504,8 @@ function TwinPage() {
                               id="twin-logred"
                               className="font-mono text-ink"
                             >
-                              {Number(data.pathogen_log_reduction).toFixed(0)}{" "}
-                              (model value)
+                              {Number(data.pathogen_log_reduction).toFixed(1)}{" "}
+                              log₁₀ kill potential (capped)
                             </span>
                           </div>
                           <p className="text-label-sm text-on-surface-variant pt-1">

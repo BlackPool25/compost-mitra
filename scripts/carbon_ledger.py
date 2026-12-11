@@ -23,9 +23,32 @@ Governance:
 
 from __future__ import annotations
 
+import csv
 import datetime
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List
+
+_INGREDIENTS_CSV = Path(__file__).resolve().parent.parent / "data" / "ingredients.csv"
+_CATALOG_PROPS: Dict[str, Dict[str, float]] = {}
+
+
+def _catalog_props() -> Dict[str, Dict[str, float]]:
+    """Carbon and moisture per ingredient, used to stop DOC exceeding total carbon."""
+    if not _CATALOG_PROPS and _INGREDIENTS_CSV.exists():
+        with _INGREDIENTS_CSV.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                try:
+                    _CATALOG_PROPS[row["id"]] = {
+                        "C": float(row["C"]),
+                        "moist_pct": float(row["moist_pct"]),
+                    }
+                except (KeyError, ValueError):
+                    continue
+    if _CATALOG_PROPS:
+        for generic in ("food_waste", "kitchen_scraps", "mixed_food_waste", "general_organic"):
+            _CATALOG_PROPS.setdefault(generic, {"C": 38.0, "moist_pct": 85.0})
+    return _CATALOG_PROPS
 
 # Default IPCC Degradable Organic Carbon (DOC) wet-basis fractions
 IPCC_DOC_DEFAULTS = {
@@ -38,6 +61,9 @@ IPCC_DOC_DEFAULTS = {
 
 # Mapping of ingredient identifiers to DOC categories
 FEEDSTOCK_DOC_MAP = {
+    "food_waste": "food_waste",
+    "kitchen_scraps": "food_waste",
+    "mixed_food_waste": "food_waste",
     "vegetable_scraps": "food_waste",
     "fruit_waste": "food_waste",
     "banana_peel": "food_waste",
@@ -170,6 +196,8 @@ def calculate_carbon_avoidance(
     ratio_c_ch4 = 16.0 / 12.0  # C to CH4 molecular mass ratio
 
     total_ch4_kg = 0.0
+    total_dry_mass = 0.0
+    props = _catalog_props()
     breakdown: List[Dict[str, Any]] = []
 
     for ing_id, mass in feedstock_masses_kg.items():
@@ -177,6 +205,14 @@ def calculate_carbon_avoidance(
             continue
         cat_key = FEEDSTOCK_DOC_MAP.get(ing_id.lower(), "general_organic")
         doc_val = IPCC_DOC_DEFAULTS.get(cat_key, 0.18)
+        prop = props.get(ing_id.lower())
+        wet_carbon_fraction = None
+        if prop is not None:
+            dry_fraction = max(0.0, 1.0 - prop["moist_pct"] / 100.0)
+            wet_carbon_fraction = (prop["C"] / 100.0) * dry_fraction
+            total_dry_mass += mass * dry_fraction
+            # A feedstock cannot degrade more carbon than it contains.
+            doc_val = min(doc_val, wet_carbon_fraction * 0.80)
 
         # Baseline landfill CH4 production for this component
         ch4_component_kg = (
@@ -194,7 +230,10 @@ def calculate_carbon_avoidance(
             "feedstock_id": ing_id,
             "mass_kg": round(mass, 2),
             "doc_category": cat_key,
-            "doc_fraction": doc_val,
+            "doc_fraction": round(doc_val, 4),
+            "wet_carbon_fraction": (
+                round(wet_carbon_fraction, 4) if wet_carbon_fraction is not None else None
+            ),
             "ch4_avoided_kg": round(ch4_component_kg, 4),
             "ghg_avoided_kg_co2e": round(ch4_component_kg * GWP_CH4, 3),
         })
@@ -205,8 +244,13 @@ def calculate_carbon_avoidance(
     # 4 g CH4 / kg wet mass + 0.3 g N2O / kg wet mass
     compost_fugitive_co2e = total_mass * (0.004 * GWP_CH4 + 0.0003 * GWP_N2O)
 
-    # Finished compost yield (approx 50% mass reduction due to bio-oxidation & moisture loss)
-    finished_compost_mass = total_mass * 0.50
+    # Finished compost: 50% of initial dry matter retained, cured to 40% moisture.
+    # This cannot exceed the wet input mass.
+    finished_compost_mass = (
+        min(total_mass, total_dry_mass * 0.50 / 0.60)
+        if total_dry_mass > 0.0
+        else total_mass * 0.50
+    )
 
     # Soil carbon sequestration credit (EPA WARM v15: 0.20 tCO2e / t finished compost = 0.20 kg/kg)
     soil_seq_co2e = (

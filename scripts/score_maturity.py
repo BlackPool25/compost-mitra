@@ -220,7 +220,7 @@ def score_pile_monitoring(
                 p = float(est.predict(X)[0])
             out[f"p_mature_{name}"] = round(p, 4)
             out[f"p_mature_{name}_note"] = TAG
-        prefs = [n for n in ("xgb", "rf") if f"p_mature_{n}" in out]
+        prefs = [n for n in ("rf", "xgb") if f"p_mature_{n}" in out]
         out["p_mature"] = out[f"p_mature_{prefs[0]}"] if prefs else None
         out["p_mature_note"] = TAG
     else:
@@ -276,7 +276,7 @@ def score_blend(
                 p = float(est.predict(X)[0])
             out[f"p_mature_{name}"] = round(p, 4)
             out[f"p_mature_{name}_note"] = TAG
-        prefs = [n for n in ("xgb", "rf") if f"p_mature_{n}" in out]
+        prefs = [n for n in ("rf", "xgb") if f"p_mature_{n}" in out]
         out["p_mature"] = out[f"p_mature_{prefs[0]}"] if prefs else None
         out["p_mature_note"] = TAG
     else:

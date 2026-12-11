@@ -79,7 +79,7 @@ export function loadPlants(): Promise<Plant[]> {
 export function describeError(e: unknown): string {
   if (e instanceof Error) {
     if (e.message.startsWith("Network error")) {
-      return "Can't reach the CompostMitra server. Check that the backend is running on port 8000.";
+      return "Can't reach the CompostMitra server. Check that the CompostMitra API is running.";
     }
     return e.message;
   }

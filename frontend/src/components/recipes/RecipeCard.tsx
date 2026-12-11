@@ -410,6 +410,12 @@ export function RecipeCard({
               </span>{" "}
               CO₂e
             </p>
+            {(unit === "handfuls" || unit === "cups") && (
+              <p className="text-label-sm text-on-surface-variant">
+                Assuming 1 {unit === "handfuls" ? "handful" : "cup"} ≈{" "}
+                {unit === "handfuls" ? "50 g" : "150 g"} of scraps.
+              </p>
+            )}
           </div>
 
           <footer className="flex justify-end pt-2 border-t border-outline-variant/40">
