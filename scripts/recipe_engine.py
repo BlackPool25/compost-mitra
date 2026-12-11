@@ -110,6 +110,7 @@ def predict_blend_ml(
 
     res: Dict[str, Any] = {
         "inputs": {"day": day, "temp": temp, "moist_pct": moist_pct, "ph": ph},
+        "mode": "model",
     }
     rf_prob = 0.5
     xgb_prob = 0.5
