@@ -12,13 +12,13 @@ No styling, no design system — plain semantic HTML only.
 
 ```bash
 cd frontend
-cp .env.example .env.local   # or set NEXT_PUBLIC_API_URL=http://localhost:8000
+cp .env.example .env.local   # or set NEXT_PUBLIC_API_URL=http://localhost:8420
 npm install
 npm run dev
 ```
 
-- Frontend: http://localhost:3000
-- Backend health: http://localhost:8000/api/health
+- Frontend (compose): http://localhost:8421 · dev: http://localhost:3000
+- Backend health: http://localhost:8420/api/health
 
 ## Typecheck / Build
 

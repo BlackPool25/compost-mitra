@@ -4,7 +4,7 @@
 import type { Feedstock, Plant } from "./types";
 
 const API_BASE: string =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8420";
 
 // ---------------------------------------------------------------------------
 // Request types (mirror server.py Pydantic models)

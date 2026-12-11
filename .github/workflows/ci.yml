@@ -77,9 +77,9 @@ jobs:
       - name: Smoke test model loading in the image
         run: |
           docker rm -f cm-smoke 2>/dev/null || true
-          docker run -d --name cm-smoke -p 3001:3000 compostmitra:s1
+          docker run -d --name cm-smoke -p 8420:3000 compostmitra:s1
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:3001/api/health -o /tmp/health.json; then break; fi
+            if curl -sf http://localhost:8420/api/health -o /tmp/health.json; then break; fi
             sleep 2
           done
           python - <<'PY'

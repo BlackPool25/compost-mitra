@@ -1,19 +1,19 @@
 # CompostMitra 2.0 compose — one-command full stack (Next.js UI + FastAPI + ML API).
 #
 # Port agreement (single source of truth — do not drift):
-#   backend  (app)      — container :3000 -> host :3000  (server.py PORT default 3000)
-#   frontend (Next.js)  — container :3000 -> host :8080  (next start -p 3000)
-#   Browser hits UI at http://localhost:8080 and calls the API directly at
+#   backend  (app)      — container :3000 -> host :8420  (server.py PORT default 3000)
+#   frontend (Next.js)  — container :3000 -> host :8421  (next start -p 3000)
+#   Browser hits UI at http://localhost:8421 and calls the API directly at
 #   NEXT_PUBLIC_API_URL (baked into the frontend bundle at build time,
-#   default http://localhost:3000 = backend host port).
+#   default http://localhost:8420 = backend host port).
 #
 # Reproducibility: PYTHONHASHSEED=42 + SEED=42 on every service.
 # Usage:
 #   docker compose up --build                                     # FULL STACK (single test command)
 #   API_PORT=13000 UI_PORT=18080 NEXT_PUBLIC_API_URL=http://localhost:13000 \
 #     docker compose up --build                                   # when 3000/8080 are taken
-#   docker compose up --build app                                 # backend API only (host :3000)
-#   NEXT_PUBLIC_API_URL=http://<host-lan-ip>:3000 docker compose up --build   # LAN / classroom
+#   docker compose up --build app                                 # backend API only (host :8420)
+#   NEXT_PUBLIC_API_URL=http://<host-lan-ip>:8420 docker compose up --build   # LAN / classroom
 #   docker compose --profile gates up --build --abort-on-container-exit       # M1 verification gates
 #   docker compose --profile offline up                           # zero-network offline classroom run
 
@@ -23,7 +23,7 @@ services:
     build: .
     image: compostmitra:v2
     ports:
-      - "${API_PORT:-3000}:3000"
+      - "${API_PORT:-8420}:3000"
     environment:
       - PYTHONHASHSEED=42
       - SEED=42
@@ -46,10 +46,10 @@ services:
       context: .
       dockerfile: frontend/Dockerfile.frontend
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8420}
     image: compostmitra-frontend:v2
     ports:
-      - "${UI_PORT:-8080}:3000"
+      - "${UI_PORT:-8421}:3000"
     depends_on:
       app:
         condition: service_healthy

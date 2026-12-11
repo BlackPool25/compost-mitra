@@ -54,11 +54,11 @@ docker build -t compostmitra:v2 .
 docker run -d \
   --name compostmitra-offline \
   --network none \
-  -p 3000:3000 \
+  -p 8420:3000 \
   compostmitra:v2
 
 # Verify container health check
-curl -sf http://localhost:3000/api/health
+curl -sf http://localhost:8420/api/health
 ```
 
 ---

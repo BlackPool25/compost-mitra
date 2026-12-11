@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:3000"
+BASE_URL = "http://localhost:8421"
 OUT_DIR = Path("docs/screenshots")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

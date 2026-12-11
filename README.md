@@ -57,7 +57,7 @@ CompostMitra is built for that moment. It takes the scraps you actually have, co
 
 - Needs Docker and Compose only. Python 3.11 and Node 24 images, `linux/amd64` and `linux/arm64` wheels.
 - Ports 3000 (API) and 8080 (UI) are defaults. If either is taken, set `API_PORT`, `UI_PORT` and `NEXT_PUBLIC_API_URL` together — the compose file comments show the one-liner.
-- `curl localhost:3000/api/health` now reports `model.loaded`, the estimator keys, and the first 16 hex of the pickle's SHA-256, so a deployment can prove it loaded the artifact it shipped.
+- `curl localhost:8420/api/health` now reports `model.loaded`, the estimator keys, and the first 16 hex of the pickle's SHA-256, so a deployment can prove it loaded the artifact it shipped.
 - The 1 MB model is committed at `models/compost_models.pkl`; the numeric stack is pinned (scikit-learn 1.5.1, XGBoost 2.1.1, NumPy 2.4.6, SciPy 1.17.1) because a pickle is only portable across the versions that wrote it.
 
 ## What it does
@@ -180,7 +180,7 @@ cd compost-mitra
 docker compose up --build
 ```
 
-Open **http://localhost:8080** for the app. The API and interactive docs live at **http://localhost:3000/docs**.
+Open **http://localhost:8421** for the app. The API and interactive docs live at **http://localhost:8420/docs**.
 
 <details>
 <summary><b>Run it without Docker (development)</b></summary>
@@ -188,12 +188,12 @@ Open **http://localhost:8080** for the app. The API and interactive docs live at
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python server.py                       # API on :3000
+PORT=8420 python server.py             # API on :8420
 
 cd frontend
-printf 'NEXT_PUBLIC_API_URL=http://localhost:3000\n' > .env.local
+printf 'NEXT_PUBLIC_API_URL=http://localhost:8420\n' > .env.local
 npm ci
-npm run dev -- -p 8080                 # UI on :8080
+npm run dev -- -p 8421                 # UI on :8421
 ```
 
 Verify the core before trusting the UI:
