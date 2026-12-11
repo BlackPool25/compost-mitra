@@ -1,39 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Instrument_Serif,
-  Martian_Mono,
-  Mukta,
-} from "next/font/google";
+import localFont from "next/font/local";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import "./globals.css";
 
-const headline = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+// Self-hosted so `next build` never depends on fonts.googleapis.com.
+const headline = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
+  weight: "300 500",
   variable: "--f-headline",
   display: "swap",
 });
 
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+const serif = localFont({
+  src: [
+    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    {
+      path: "./fonts/instrument-serif-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
   variable: "--f-serif",
   display: "swap",
 });
 
-const body = Mukta({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const body = localFont({
+  src: [
+    { path: "./fonts/mukta-400.woff2", weight: "400" },
+    { path: "./fonts/mukta-500.woff2", weight: "500" },
+    { path: "./fonts/mukta-600.woff2", weight: "600" },
+  ],
   variable: "--f-body",
   display: "swap",
 });
 
-const mono = Martian_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const mono = localFont({
+  src: "./fonts/martian-mono.woff2",
+  weight: "400 500",
   variable: "--f-mono",
   display: "swap",
 });
