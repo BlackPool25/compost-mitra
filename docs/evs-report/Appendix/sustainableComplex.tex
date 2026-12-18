@@ -1,0 +1,59 @@
+\chapter*{}                  % Creates the chapter without displaying the title
+\markboth{}{}
+\fancyhead[R]{}
+\addcontentsline{toc}{chapter}{APPENDIX - Sustainable Development Goal Addressed and Complex Engineering Problems}
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+
+\noindent{\LARGE\bfseries Sustainable Development Goal Addressed}\\[0.12cm]
+\noindent The project maps to SDG~11 (urban waste), 12 (food waste and recycling) and
+13 (climate awareness), with a secondary link to SDG~2 (soil health);
+Table~\ref{tab:sdg} records the evidence.
+
+\noindent\sloppy
+\begin{minipage}{\textwidth}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{p{1.0cm}p{3.0cm}p{10.5cm}}
+\toprule
+\textbf{Goal} & \textbf{Target} & \textbf{How the project contributes} \\
+\midrule
+SDG 11 & 11.6 --- reduce adverse environmental impact of cities, including waste & Diverts organic waste from landfill and processes it at the point of generation, reducing transport and methane. \\
+SDG 12 & 12.3 --- halve per-capita food waste & Removes a barrier to using unavoidable scraps; does not itself prevent waste generation. \\
+SDG 12 & 12.5 --- prevent, reduce, recycle and reuse & Converts kitchen and garden residues into a soil amendment, closing the nutrient loop at household scale. \\
+SDG 13 & 13.3 --- education and awareness on climate mitigation & Quantifies avoided methane per month and exposes the emission factors and assumptions. \\
+SDG 2 & 2.4 --- sustainable food production and resilient practices & Returns organic matter and slow-release nutrients to soils, reducing dependence on purchased inputs. \\
+\bottomrule
+\end{tabular}
+\captionof{table}{SDG mapping}
+\label{tab:sdg}
+\end{minipage}
+
+\vspace{0.15cm}
+\noindent{\LARGE\bfseries Complex Engineering Problems}\\[0.12cm]
+\noindent Table~\ref{tab:cep} summarises the self-assessment against the attributes.
+
+\noindent\sloppy
+\begin{minipage}{\textwidth}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{p{2.8cm}p{1.4cm}p{10.2cm}}
+\toprule
+\textbf{Attribute} & \textbf{Status} & \textbf{Evidence} \\
+\midrule
+Depth of knowledge & Addressed & Dry-matter stoichiometry, constrained optimisation, classification, ODE integration and full-stack service design. \\
+Conflicting requirements & Addressed & C/N, moisture, pH, phosphorus cap and inventory limits conflict; the optimiser resolves them under explicit constraints. \\
+Depth of analysis & Addressed & Grouped cross-validation, held-out batches, seed sweep, Wilson intervals, calibration check and cross-dataset transfer. \\
+Familiarity of issues & Partly & Composting is documented, but labelled Indian household data are scarce; the project built its own validation protocol. \\
+Codes and standards & Addressed & SWM Rules 2016, US EPA Part 503, IPCC 2006 waste methodology, US EPA WARM factors and FCO organic-fertiliser limits. \\
+Stakeholder needs & Partly & Household usability, campus compliance and agronomic safety were considered; no formal stakeholder survey was conducted. \\
+Interdependence & Addressed & Interface, service, model and data layers are separately tested and composed through a frozen JSON contract. \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Complex engineering problem self-assessment}
+\label{tab:cep}
+\end{minipage}
+
+\vspace{0.08cm}
+\noindent The weakest attribute is stakeholder involvement: usability was judged from
+the team's own use, not an external household study (see Chapter~\ref{ch:results}).

@@ -1,0 +1,14 @@
+# LaTeX build artefacts (keep Compost_Mitra_EVS_Report.pdf)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.nlo
+*.synctex.gz
+Thesis.pdf

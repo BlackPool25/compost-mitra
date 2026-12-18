@@ -1,0 +1,54 @@
+\chapter{Proposed Solution and Methodology}\thispagestyle{thesisstyle}\label{ch:method} %chapter head
+\graphicspath{{Chapter3/figures/}}
+{\setstretch{1.5}
+
+\section{Proposed Solution}
+
+CompostMitra offers a dry-matter blender (C/N, moisture, pH, NPK), a plant-aware
+optimiser with phosphorus/pH penalties and leave-one-out explanation, a forest for
+$P(\text{GI}\geq 80)$, a capped dose panel, a 45-day twin and a carbon ledger.
+Claims are provenance-tiered; failed models return a rule score.
+
+\section{System Architecture / Conceptual Framework}
+
+Figure~\ref{fig:arch} shows the four layers.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\tiny,
+  box/.style={draw=black!55, rounded corners=2pt, align=center, inner sep=2pt, minimum height=0.36cm},
+  arr/.style={-{Latex[length=1.8mm]}, draw=black!60, thick}
+]
+\node[box, fill=black!4, text width=15.2cm] (l0) {\textbf{Layer 0 --- inputs:} Hafsa--Kibria 452 rows $\cdot$ Zhang GI 310 $\cdot$ 25 feedstocks $\cdot$ 15 plants $\cdot$ model artifact};
+\node[box, fill=blue!5, text width=15.2cm, below=0.06cm of l0] (l1) {\textbf{Layer 1 --- deterministic engines:} blender $\cdot$ optimiser + leave-one-out $\cdot$ 45-day twin $\cdot$ carbon ledger};
+\node[box, fill=green!6, text width=15.2cm, below=0.06cm of l1] (l2) {\textbf{Layer 2 --- statistical model:} random forest $P(\text{GI}\geq80)$ (day, temperature, moisture, pH) $\cdot$ explanation path};
+\node[box, fill=orange!8, text width=15.2cm, below=0.06cm of l2] (l3) {\textbf{Layer 3 --- service:} FastAPI + Next.js 14 $\cdot$ recipes, maturity, dose, plan, guide, impact $\cdot$ wording contract};
+\draw[arr] (l0) -- (l1);
+\draw[arr] (l1) -- (l2);
+\draw[arr] (l2) -- (l3);
+\end{tikzpicture}}
+\caption{Layered architecture (inputs $\rightarrow$ engines/classifier $\rightarrow$ service).}
+\label{fig:arch}
+\end{figure}
+
+\section{Methodology / Project Workflow}
+
+Five phases: contracts; data prep (checksums, schema, range checks, batch tags,
+synthetic audit); tested engines; grouped CV, holdout, baseline; integration.
+Mullick duplicates excluded (Zhang 310 rows).
+
+\section{Requirements: Hardware / Software / Materials / Data}
+
+Host: 2~GB RAM/2 cores, Docker/Compose; Python 3.11, FastAPI, scikit-learn 1.5.1,
+XGBoost 2.1.1, NumPy/SciPy/pandas; thermometer/moisture/pH strip or typed
+estimates. Data: 452 Hafsa--Kibria, 310 Zhang, 25 feedstocks, 15 plants.
+
+\section{Ethical, Safety and Sustainability Considerations}
+
+CC~BY~4.0 public data; no personal data. Guards: probability+GI, two-day bioassay,
+P cap, 55~$^\circ$C/3-day check. SDG: 11.6, 12.3, 12.5, 13.3 (appendix).
+
+%--------------------------------------------------------------------------------------
+}

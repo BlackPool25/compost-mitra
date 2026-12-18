@@ -229,7 +229,8 @@ python -m pytest tests/ -q                         # 129 passed
 ├── frontend/src/app/         8 routes: home, studio, recipes, pile-twin,
 │                              ready-check, plants, library, impact
 ├── tests/                     129 tests, including a causal-wording guard
-└── docs/                      architecture, data contract, ADRs, holdout notes
+└── docs/                      architecture, data contract, ADRs, holdout notes,
+                               evs-report/ (BAIP508 LaTeX source + PDF)
 ```
 
 </details>
@@ -251,6 +252,7 @@ python -m pytest tests/ -q                         # 129 passed
 - [Pipeline](docs/PIPELINE.md) and [how it works](docs/HOW_IT_WORKS.md)
 - [Architecture decision records](docs/ADRS.md) — 13 ADRs, including the duplicate-dataset exclusion
 - [Holdout notes](docs/holdout/split_definition.md) — the split, and what it does not prove
+- [EVS report](docs/evs-report/Compost_Mitra_EVS_Report.pdf) and [LaTeX source/build guide](docs/evs-report/README.md) — 20-page BAIP508 report
 
 ## Limits
 

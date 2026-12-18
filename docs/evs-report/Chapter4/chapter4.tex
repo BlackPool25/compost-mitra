@@ -1,0 +1,45 @@
+\chapter{Implementation and Experimental Setup}\thispagestyle{thesisstyle}\label{ch:impl} %chapter head
+\graphicspath{{Chapter4/figures/}}
+{\setstretch{1.5}
+
+\section{System Design and Architecture}
+
+FastAPI (14 endpoints) + Next.js 14; cached model; missing model returns a rule
+score.
+
+\section{Data Collection and Pre-processing}
+
+Hafsa--Kibria (452, 46 batches) \cite{khandakar2025}, Zhang GI (310) \cite{zhang2026}
+and Mullick 1,314 (452 duplicate + 862 SMOTE, excluded) \cite{mullick2025}: SHA-256
+checked, range-validated; features day/temp/moisture/pH; target GI~$\geq$~80.
+
+\section{Tools, Technologies and Resources}
+
+Python 3.11/FastAPI/scikit-learn 1.5.1/XGBoost 2.1.1; Next.js 14/React/Tailwind;
+129 tests, Playwright; 25 feedstocks, 15 plants.
+
+\section{Model Development and Implementation}
+
+Forest (200 trees, seed 42) and XGBoost (200 rounds) classify maturity; six batches
+(44 rows) held out, 40 batches in five folds; five seeds pass BA~$\geq$~0.70/PR-AUC~$\geq$~0.50;
+forest served (0.876). Dose: 1500~g $\rightarrow$ 4.5/3~g P, 15\% volume. Twin: 20~kg
+peaks 61.3~$^\circ$C, 4 days $\geq$~55~$^\circ$C, stabilises day 16. Ledger: 100~kg
+vegetable scraps $\rightarrow$ 1.09~kg CH$_4$ avoided, 12.5~kg compost, 14.43~kg CO$_2$e net.
+
+\section{Implementation Screenshots}
+
+Playwright: balancer at 6.8~kg (grade A, C/N 34.0, 62.1\%), recipe reverse and
+1500~g dose.
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\fboxsep}{0pt}%
+\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_studio}}\hfill
+\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_analysis_crop}}\hfill
+\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_dose}}
+\caption{Screenshots: balancer (left), recipe reverse (centre), 1500~g dose (right).}
+\label{fig:screens}
+\end{figure}
+
+%--------------------------------------------------------------------------------------
+}

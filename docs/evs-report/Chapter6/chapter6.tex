@@ -1,0 +1,32 @@
+\chapter{Conclusion and Future Scope}\thispagestyle{thesisstyle}\label{ch:concl} %chapter head
+\graphicspath{{Chapter6/figures/}}
+{\setstretch{1.5}
+
+This project asked whether a household can decide what to put in a compost bin, and
+when the output is safe, using only the information it already has. The answer is a
+qualified yes. Mass balance resolves the first half without statistics: given scrap
+masses, dry-matter stoichiometry gives C/N, moisture, pH and NPK and reproduces the
+Cornell 30:1 reference at 30.0. A random forest trained on 452 real laboratory
+observations and validated on six held-out batches resolves the second half with
+balanced accuracy 0.876 and F1 0.850. It also fails at chance on the Zhang dataset,
+and that failure is part of the result: the model is a screening aid for piles that
+resemble its training protocol, not a universal meter. The contribution is the
+combination: household inputs, grouped validation, per-scrap carbon and nitrogen
+sources, leave-one-out explanations, an explicit phosphorus and volume dose panel,
+a 45-day twin and an offline build with 129 tests and a model-integrity hash.
+
+The first next step is a field trial. A campus canteen generates enough wet waste
+for replicated piles that can be weighed, logged and tested for germination at
+harvest; twelve weeks would provide the local labels this model lacks and allow the
+probability to be recalibrated. The second is calibration of the physical models:
+the twin's water balance over-wets the finished pile, the recipe score does not yet
+include moisture, and the carbon ledger should treat essentially inorganic scraps
+as inert. The third is packaging: a static mobile build would make the offline claim
+literal, and the API-only vision and ESG routes should be validated or removed.
+
+Beyond the software, the project points to a shared data problem: India produces
+enormous quantities of organic waste and publishes very little standardised compost
+data. A common protocol for recording feedstock mass, temperature, moisture and
+germination across campuses would let the pipeline built here be trained and tested
+on data that matters to the institutions generating the waste.
+}

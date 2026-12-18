@@ -1,0 +1,42 @@
+\chapter{Introduction}\thispagestyle{thesisstyle}\label{ch:intro} %chapter head
+\graphicspath{{Chapter1/figures/}}
+{\setstretch{1.5}
+
+\section{Background}
+
+Indian households discard about 78 million tonnes of food a year \cite{unep2024};
+landfilled food emits methane (28$\times$ CO$_2$) \cite{ipcc2021}, and SWM Rules 2016
+mandate on-site wet-waste processing \cite{swm2016}. Failures occur at the mix (C/N,
+moisture, pH), timing (phytotoxicity) and use (phosphorus overload).
+
+\section{Overview}
+
+CompostMitra is offline-first: a blender gives C/N, moisture, pH, NPK; a plant-aware
+optimiser explains each recipe by removing one scrap; a random forest estimates
+$P(\text{GI}\geq 80)$ from four readings; a dose panel caps P and volume; a 45-day
+twin and carbon ledger.
+
+\section{Motivation}
+
+Dry-matter calculators and generic apps fail households, while pile-clustered data
+inflates row-split accuracy; we keep deterministic science deterministic, learn only
+maturity and validate on held-out batches.
+
+\section{Problem Statement and Objectives}
+
+Households cannot balance scraps, judge maturity or dose safely. Objectives: (i)
+mass balance vs Cornell 30:1; (ii) a real-row, held-out-batch classifier; (iii) a
+recommender with P cap and leave-one-out; (iv) an offline app with calculator,
+contract and wording tests.
+
+\section{Summary}
+
+Decision support is the barrier.
+
+\section{Organization of Report}
+
+Chapters~\ref{ch:lit}--\ref{ch:concl} cover related work, design, implementation,
+validation and conclusion.
+
+%--------------------------------------------------------------------------------------
+}

@@ -1,0 +1,38 @@
+\chapter{Testing, Validation and Results}\thispagestyle{thesisstyle}\label{ch:results} %chapter head
+\graphicspath{{Chapter5/figures/}}
+{\setstretch{1.5}
+
+\section{Experimental Setup and Validation}
+
+Six of 46 Hafsa batches (5, 8, 32, 33, 41, 45; seed 42) were held out (44 rows, 408
+training); 40 batches formed five stratified folds. Pre-set gates: BA~$\geq$~0.70,
+PR-AUC~$\geq$~0.50; five seeds.
+
+\section{Performance Evaluation Metrics}
+
+BA averages recall; F1 harmonic mean; ROC/PR rank; Brier calibrates; Wilson
+interval; GI RMSE. Thresholds: 0.70 ready, 0.40 almost ready.
+
+\section{Results and Analysis}
+
+Dummy BA is 0.50; logistic falls from 0.844 to 0.767; the forest is most stable (CV
+0.875; holdout acc 0.864, BA 0.876, F1 0.850, ROC-AUC 0.944), while XGBoost leads
+CV (0.877) but drops to 0.793. Confusion is 21/5/1/17, Wilson [0.733, 0.936]. Lab
+features reach 0.904 but are unmeasurable at home; ridge GI RMSE is 21.2/34.5.
+Zhang (310 rows; 77.7\% vs 41.6\% mature): accuracy 0.626 is below the 0.777
+majority, BA 0.465, ROC-AUC 0.493 (chance) --- the domain boundary.
+
+The blender reproduces Cornell 30.0; the optimiser finds recipes in under 70~ms
+over about 1,500 candidates. 129 tests cover engines, guards, wording and interface;
+CI builds images and checks model load; Playwright fixed two UI defects.
+
+\section{Limitations}
+
+Limits: 452 rows/one protocol/no field trial (Zhang shows the gap); derived keys;
+uncalibrated (Brier 0.107 Platt vs 0.096) verbal bands; XGBoost non-reproducible,
+forest served. Vision/ESG API-only (colour heuristic); inventory is a candidate set
+(amounts can exceed input); 50~g/handful assumed. Moisture unscored, P penalty,
+citrus bounds 10/20\%, twin ends ~80\% moisture, kill capped at 9.
+
+%--------------------------------------------------------------------------------------
+}

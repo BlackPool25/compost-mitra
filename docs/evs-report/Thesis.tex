@@ -1,0 +1,295 @@
+% =====================================================================
+%  Environmental Science Project (BAIP508) report
+%  Format: 5th SEM AIML EVS project template (Classes/VTU.cls)
+% =====================================================================
+
+% ----------------------Title page--------------------------------------------------
+\documentclass[oneside,12pt]{Classes/VTU}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{mathptmx}
+\usepackage{xcolor}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+
+\providecolor{VTURed}{RGB}{183,6,7}
+\definecolor{TitleBlue}{RGB}{47,168,214}
+\definecolor{TitlePurple}{RGB}{102,0,153}
+\definecolor{DarkBlue}{RGB}{0,51,102}
+\colorlet{VTURed}{red!70!black}
+\renewcommand{\submittedtext}{%
+{\large\textbf{\textcolor{VTURed}{\Large \\VISVESVARAYA TECHNOLOGICAL UNIVERSITY}}}\\
+``JNANA SANGAMA'' Belagavi, Karnataka - 590 018, INDIA%
+}
+
+\title{%
+\normalfont
+{\small\textcolor{TitlePurple}{ENVIRONMENTAL SCIENCE PROJECT (BAIP508) Report on}}\\[4mm]
+{\large\textbf{\textcolor{TitleBlue}{``Compost Mitra: Smart Compost Quality Prediction and Plant-Need-Driven Recipe Recommender''}}}%
+}
+
+\degree{
+\textcolor{DarkBlue}{
+Submitted in partial fulfillment of the requirements for the conferment of degree of
+}\\
+\textcolor{VTURed}{\textbf{{\large \\ BACHELOR OF ENGINEERING}}} \\
+\textcolor{VTURed}{in} \\
+\textcolor{VTURed}{{\large\textbf{ARTIFICIAL INTELLIGENCE \& MACHINE LEARNING }}}
+}
+\author{Submitted by \\
+\begin{center}
+\begin{tabular}{l l}
+	\textcolor{DarkBlue}{\textbf{Shreyas S. Joshi }} &       \textcolor{DarkBlue}{\textbf{USN: 1BY24AI156}}\\
+  \textcolor{DarkBlue}{\textbf{Athmabhiram S. J. }} &       \textcolor{DarkBlue}{\textbf{USN: 1BY24AI047}}\\
+  \textcolor{DarkBlue}{\textbf{Gowtham M. R. }} &       \textcolor{DarkBlue}{\textbf{USN: 1TD24AI125}}\\
+  \textcolor{DarkBlue}{\textbf{P. Navadeep Reddy }} &       \textcolor{DarkBlue}{\textbf{USN: 1BY24AI022}}\\
+\end{tabular}
+\end{center}
+}
+
+\collegeordept{
+\textcolor{VTURed}{\textbf{Under the Guidance of}}\\
+\textcolor{DarkBlue}{\textbf{Dr. Kantharaju V}}
+}
+
+\university{
+\textcolor{DarkBlue}{Project Guide, Department of AIML}\\
+}
+
+
+\degreedate{\textcolor{DarkBlue}{\textbf{2026-2027}}}
+
+
+
+% ---------------------Package and page setup-------------------------------------------
+\hbadness=10000
+\hfuzz=50pt
+
+\usepackage[section]{placeins}
+\usepackage{StyleFiles/watermark}
+\usepackage{multirow}
+\usepackage{epsfig}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amscd}
+\usepackage{amssymb}
+\usepackage{rotating}
+\usepackage{subfig}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{setspace}
+\usepackage[T1]{fontenc}
+\usepackage{alltt}
+\usepackage{dashrule}
+\usepackage{pdfpages}
+\usepackage{wrapfig}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{adjustbox}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{float}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[nottoc,notlof,notlot]{tocbibind}
+\AtBeginDocument{\renewcommand{\bibname}{References}}
+
+\newcommand\tab[1][1cm]{\hspace*{#1}}
+
+\hypersetup{
+  pdftitle={Compost Mitra: Smart Compost Quality Prediction and Plant-Need-Driven Recipe Recommender},
+  pdfsubject={Environmental Science Project (BAIP508)},
+  pdfkeywords={composting, compost maturity, machine learning, recipe recommendation, germination index}
+}
+
+
+\makeatletter
+\renewcommand{\listoffigures}{%
+  \chapter*{\listfigurename}%
+  \@mkboth{\MakeUppercase\listfigurename}{\MakeUppercase\listfigurename}%
+  \noindent
+  \makebox[4.5em][l]{\textbf{Sl. No.}}%
+  \textbf{Caption}%
+  \hfill
+  \textbf{Pg. No.}\par
+  \vspace{0.5\baselineskip}%
+  \begingroup\small
+  \@starttoc{lof}%
+  \endgroup
+}
+\renewcommand{\listoftables}{%
+  \chapter*{\listtablename}%
+  \@mkboth{\MakeUppercase\listtablename}{\MakeUppercase\listtablename}%
+  \noindent
+  \makebox[4.5em][l]{\textbf{Sl. No.}}%
+  \textbf{Caption}%
+  \hfill
+  \textbf{Pg. No.}\par
+  \vspace{0.5\baselineskip}%
+  \begingroup\small
+  \@starttoc{lot}%
+  \endgroup
+}
+\makeatother
+
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries}
+  {\raggedright Chapter \thechapter}
+  {0pt}
+  {\centering}
+\titlespacing*{\section}{0pt}{2.5ex plus .8ex minus .2ex}{1.2ex plus .2ex}
+\titlespacing*{\chapter}
+  {0pt}
+  {-20pt}
+  {15pt}
+
+
+\newcommand{\frontmatterpageborder}{%
+  \pdfliteral page{q 1.8 w 14.17 14.17 566.93 813.54 re S Q}%
+  \pdfliteral page{q 0.6 w 19.84 19.84 555.59 802.20 re S Q}%
+}
+\newcommand{\startfrontmatterborders}{\AddToShipoutPictureFG{\frontmatterpageborder}}
+\newcommand{\stopfrontmatterborders}{\ClearShipoutPictureFG}
+\fancypagestyle{frontmatterstyle}{%
+\fancyhf{}%
+\fancyfoot[C]{\hspace*{-19pt}\raisebox{10mm}{\thepage}}%
+\renewcommand{\headrulewidth}{0pt}%
+\renewcommand{\footrulewidth}{0pt}%
+}
+
+
+
+\definecolor{headerbrown}{RGB}{139,69,19}
+\setlength{\headheight}{32pt}
+\setlength{\headsep}{18pt}
+
+
+
+\fancypagestyle{thesisstyle}{%
+\fancyhf{}%
+\fancyhead[L]{\parbox{\headwidth}{\raggedright
+\fontsize{9.5}{11}\selectfont\textbf{Compost Mitra}}}%
+
+\fancyhead[R]{\parbox{\headwidth}{\raggedleft
+\fontsize{9.5}{11}\selectfont\textbf{\leftmark}}}%
+
+\fancyfoot[L]{\normalsize Dept. of AIML, BMSITM}%
+
+\fancyfoot[C]{\normalsize\thepage}%
+
+\fancyfoot[R]{\normalsize 2026-2027}%
+\renewcommand{\headrulewidth}{0pt}%
+\renewcommand{\footrulewidth}{0pt}%
+\renewcommand{\headrule}{%
+  {\color{headerbrown}\hrule height 0.8pt width\headwidth\vskip2pt\hrule height 2.3pt width\headwidth\vskip-5.1pt}%
+}%
+\renewcommand{\footrule}{%
+  {\color{headerbrown}\hrule height 2.3pt width\headwidth\vskip2pt\hrule height 0.8pt width\headwidth\vskip4pt}%
+}%
+}
+
+
+% Match the VTU page setup: left 1.25 in, right 1.0 in on A4.
+\setlength{\oddsidemargin}{0.5in}
+\setlength{\textwidth}{6.02in}
+\setlength{\footskip}{42pt}
+\AtBeginDocument{\setlength{\headwidth}{\textwidth}}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\startfrontmatterborders
+
+\renewcommand\baselinestretch{1.2}
+\baselineskip=18pt plus1pt
+
+\pagenumbering{gobble}
+\maketitle %insert title page first
+\pagenumbering{gobble} %remove page number for certificate page
+\include{CertificateGuide/certificateGuide} %certificate page.
+\include{Acknowledgement/visionMission}
+
+\hypersetup{pageanchor=true}
+\begin{romanpages} %start roman page numbering
+\pagestyle{frontmatterstyle}
+\makeatletter
+\let\ps@plain\ps@frontmatterstyle
+\makeatother
+\addcontentsline{toc}{chapter}{Acknowledgements} %insert in contents
+\include{Acknowledgement/acknowledgement} %acknowledgement page
+\include{Acknowledgement/declaration}
+\addcontentsline{toc}{chapter}{Abstract} %insert in contents
+\include{Abstract/Abstract} %abstract page
+
+\renewcommand{\contentsname}{\centering Table of Contents}
+\setcounter{tocdepth}{0}
+{\footnotesize\setstretch{0.95}\tableofcontents} %list contents
+
+
+\clearpage
+\setcounter{tocdepth}{1}
+\addcontentsline{toc}{chapter}{List of Figures} %insert in contents
+
+
+\renewcommand{\contentsname}{\hfill\bfseries\huge {\centering List of Figures} \hfill}
+
+
+
+\renewcommand{\listfigurename}{List of Figures}
+\normalsize\listoffigures %list of figures
+
+
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}  %insert in contents
+\renewcommand{\listtablename}{List of Tables}
+\normalsize\listoftables %list of tables
+
+
+
+\end{romanpages} %end roman page numbering
+\stopfrontmatterborders
+\pagenumbering{arabic} %start arabic page numbering
+
+
+% Reduce text area only for thesis chapters
+\setlength{\textheight}{24.9cm}
+
+
+\pagestyle{thesisstyle}
+\makeatletter
+\let\ps@plain\ps@thesisstyle
+\makeatother
+\include{Chapter1/chapter1} %chapters page insert
+\include{Chapter2/chapter2} %2
+\include{Chapter3/chapter3}
+\include{Chapter4/chapter4}
+\include{Chapter5/chapter5}
+\include{Chapter6/chapter6}
+
+
+\bibliographystyle{IEEEtran}
+{\footnotesize\bibliography{References/references}}
+
+\include{Appendix/sustainableComplex}
+\include{Appendix/publications}
+\include{Appendix/plagiarism}
+
+\end{document}
