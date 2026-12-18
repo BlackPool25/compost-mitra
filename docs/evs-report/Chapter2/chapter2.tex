@@ -4,38 +4,100 @@
 
 \section{Review of Existing Work}
 
-Compost maturity needs stability and no phytotoxins; the germination index (GI) ---
-relative seed germination times root elongation against water --- is $<50$\%
-strongly phytotoxic, 50--80\% moderate and $>80$\% toxicity-free \cite{zucconi1981}.
-Targets: C/N~30 and 50--65\% moisture \cite{trautmann1996}; US EPA 503 requires
-55~$^\circ$C for 3 days (vessel/static) or 15 days with five turnings (windrows)
-\cite{usepa503}. Khandakar et al. give 452 observations/46 batches \cite{khandakar2025},
-Zhang et al. 310 GI rows \cite{zhang2026}, and Mullick et al. 1,314 rows (452
-duplicates, 862 SMOTE \cite{mullick2025}); colour models above 0.98 miss ammonium,
-salinity and pathogens.
+Compost maturity is not a single property. Bernal and colleagues distinguish
+stability, the resistance of organic matter to further decomposition, from maturity,
+the absence of phytotoxic or otherwise harmful compounds \cite{bernal2009}; Huang
+and colleagues review several chemical maturity indices and show that no single
+chemical measurement captures the whole process \cite{huang2017}. The germination
+index (GI) is operational because it tests the effect on a plant. Zucconi and
+colleagues defined it as relative seed germination multiplied by relative root
+elongation against a water control, with values below 50\% strongly phytotoxic,
+50--80\% moderately phytotoxic and above 80\% the disappearance of toxicity
+\cite{zucconi1981}. Kong and colleagues later examined extraction conditions and the
+phytotoxicity threshold used in the GI method \cite{kong2023}.
+
+Process controls are well established. A starting C/N near 30, moisture around
+50--65\% and periodic turning to restore porosity are standard recommendations for
+on-farm and household composting \cite{trautmann1996,rynick1992,azim2018}.
+Sanitation is regulated: US EPA Part 503 requires 55~$^\circ$C for three consecutive
+days in vessel or static piles, or fifteen days with at least five turnings in
+windrows \cite{usepa503}. GI needs seeds and two days, while these process targets
+can be checked with a thermometer, moisture estimate and pH strip.
+
+Machine learning is applied to compost quality with mixed evidence. Khandakar and
+colleagues published 452 observations from 46 experimental batches with full
+chemistry and GI \cite{khandakar2025}; Zhang and colleagues assembled 310 usable GI
+rows from a wider meta-analysis of a different, late-stage protocol \cite{zhang2026}.
+Mullick and colleagues distribute 1,314 rows, but 452 duplicate the first dataset and
+862 are SMOTE-generated \cite{mullick2025}; training on them would teach the
+interpolation scheme rather than the biology. Li and colleagues predicted maturity
+and critical parameters for green-waste compost using machine learning
+\cite{li2023}, and Tanaka and colleagues caution that a model which predicts an
+outcome well need not recommend an input or fertilizer rate well \cite{tanaka2024}.
+Reported accuracies above 0.98 from image models do not transfer to household
+conditions because surface colour does not measure ammonium, salinity or pathogens.
 
 \section{Comparative Analysis of Existing Systems}
 
-Calculators need dry-matter data; apps map drop-offs or give reminders; academic
-models need chemistry or images. None combines recipe, maturity, dose and offline
-use.
+Table~\ref{tab:comparison} compares representative systems. Extension calculators
+such as the Cornell spreadsheet are scientifically correct but require dry-matter
+carbon and nitrogen percentages; municipal apps map drop-off points; electric
+devices dry and grind food rather than compost it; garden apps provide rule-based
+care reminders; and academic maturity models usually expect laboratory chemistry or
+images. None gives a household a validated recipe, a calibrated maturity estimate,
+a safe dose and an offline workflow in one place.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of existing composting decision-support systems}
+\label{tab:comparison}
+\small
+\begin{tabular}{p{2.8cm}p{2.9cm}p{2.3cm}p{2.8cm}p{1.9cm}}
+\toprule
+\textbf{System} & \textbf{Inputs} & \textbf{Method} & \textbf{Output} & \textbf{Offline} \\
+\midrule
+Cornell / WSU calculators & Dry-matter C and N, moisture & Mass balance & C/N and moisture & Spreadsheet \\
+Municipal apps & Location & Directory & Drop-off map & Partly \\
+Electric devices & Food scraps & Heat, grind & Dried material & Device only \\
+Garden apps & Plant list & Rules & Care reminders & Yes \\
+Academic models & Lab chemistry / images & Regression or CNN & Maturity class & No \\
+\textbf{CompostMitra} & Scrap masses, four readings & Mass balance + forest + rules & Recipe, maturity, dose, impact & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Research Gap Analysis}
 
-\textbf{Input gap:} calculators need lab inputs; kitchen apps do not compute
-recipes. \textbf{Validation gap:} clustered rows make random splits optimistic.
-\textbf{Explanation gap:} no reasons. \textbf{Integration gap:} blending, maturity
-and suitability are separate.
+\textbf{Input gap:} tools that compute a correct recipe expect laboratory inputs,
+while tools that accept kitchen inputs do not compute a recipe. \textbf{Validation
+gap:} compost rows are clustered by pile, so random row splits overstate accuracy;
+grouped validation on unseen whole batches is missing. \textbf{Explanation gap:} a
+probability without a reason cannot be acted on, and a blend without source shares
+cannot be corrected. \textbf{Integration gap:} blending, maturity and plant
+suitability are separate literatures and separate tools, yet in a kitchen they are
+one decision.
 
 \section{Specific Objective of the project after gap analysis}
 
-\textbf{Objectives:} (i) mass balance vs Cornell 30:1; (ii) a real-row,
-held-out-batch classifier; (iii) a recommender with P cap, pH penalty and
-leave-one-out; (iv) an offline app with contract and wording tests.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item A deterministic blender validated against the Cornell 30:1 reference, accepting
+        wet kitchen masses rather than laboratory dry-matter percentages.
+  \item A maturity classifier trained only on real laboratory rows, validated on
+        held-out whole batches and required to beat the majority baseline by a
+        pre-set margin, with a shuffled-label control.
+  \item A plant-specific recommender with a phosphorus cap, pH penalty and
+        leave-one-out explanation of each ranked recipe.
+  \item An offline, container-reproducible application with tests covering the
+        calculator, data contract, dose guardrails and wording of user-facing claims.
+\end{enumerate}
 
 \section{Summary}
 
-No tool links process targets and GI to household inputs with honest validation.
+The literature supplies reliable process targets and a defensible maturity
+criterion, but no available tool connects them with household inputs and honest
+validation. This project treats the classical rules as fixed, adopts GI~$\geq$~80 as
+the operational target, keeps the deterministic engines deterministic, and
+concentrates on grouped validation and explanation.
 
 %--------------------------------------------------------------------------------------
 }

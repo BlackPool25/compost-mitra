@@ -5,28 +5,50 @@
 This project asked whether a household can decide what to put in a compost bin, and
 when the output is safe, using only the information it already has. The answer is a
 qualified yes. Mass balance resolves the first half without statistics: given scrap
-masses, dry-matter stoichiometry gives C/N, moisture, pH and NPK and reproduces the
-Cornell 30:1 reference at 30.0. A random forest trained on 452 real laboratory
-observations and validated on six held-out batches resolves the second half with
-balanced accuracy 0.876 and F1 0.850. It also fails at chance on the Zhang dataset,
-and that failure is part of the result: the model is a screening aid for piles that
-resemble its training protocol, not a universal meter. The contribution is the
-combination: household inputs, grouped validation, per-scrap carbon and nitrogen
-sources, leave-one-out explanations, an explicit phosphorus and volume dose panel,
-a 45-day twin and an offline build with 129 tests and a model-integrity hash.
+masses, dry-matter stoichiometry produces a C/N ratio, moisture, pH and NPK profile,
+and reproduces the Cornell 30:1 reference at 30.0. A random forest, trained on 452
+real laboratory observations and validated on six held-out batches, resolves the
+second half with a balanced accuracy of 0.876 and an F1 of 0.850. It also fails at
+chance on the Zhang dataset, and that failure is part of the result: the model is a
+screening aid for piles that resemble its training protocol, not a universal meter.
+The margin of the contribution is the combination: household inputs, grouped
+validation, per-scrap carbon and nitrogen sources, leave-one-out explanations, an
+explicit phosphorus and volume dose panel, a 45-day twin and an offline build with
+129 tests and a model-integrity hash.
 
-The first next step is a field trial. A campus canteen generates enough wet waste
-for replicated piles that can be weighed, logged and tested for germination at
+The first next step is a field trial. A campus canteen generates enough wet waste for
+replicated piles that can be weighed, logged and measured with a germination test at
 harvest; twelve weeks would provide the local labels this model lacks and allow the
-probability to be recalibrated. The second is calibration of the physical models:
-the twin's water balance over-wets the finished pile, the recipe score does not yet
-include moisture, and the carbon ledger should treat essentially inorganic scraps
-as inert. The third is packaging: a static mobile build would make the offline claim
-literal, and the API-only vision and ESG routes should be validated or removed.
+probability to be recalibrated. The protocol should record feedstock mass,
+temperature, moisture, turning dates and the two-day sprout test for every pile, and
+should hold out whole piles rather than random rows. Because campus waste mixes
+vegetable, cooked and garden fractions, such a trial would also test whether the
+current laboratory decision boundary transfers to the wastes households and hostels
+actually produce.
 
-Beyond the software, the project points to a shared data problem: India produces
+The second next step is calibration of the physical models. The twin's water balance
+over-wets the finished pile, the recipe score does not yet include moisture, and the
+carbon ledger's feedstock categories should treat essentially inorganic scraps such
+as eggshells as inert rather than degradable. The dose panel should also expose its
+yield and availability assumptions directly beside the phosphorus and volume
+readouts, so a user can see which assumption drives a recommendation. These are
+engineering refinements with tests, not changes to the model's claim: the tool
+estimates risk and explains its arithmetic; the sprout test and field measurements
+remain the ground truth.
+
+The third is packaging. A static mobile build would make the offline claim literal
+on a phone, with the same JSON contract and a cache that survives losing the local
+network. The API-only vision and ESG certificate routes should either be validated
+against user data or removed from the public surface; exposing an untested colour
+heuristic beside a validated calculator blurs the boundary the project has tried to
+keep. A short printable one-page protocol for a hostel or canteen would complement
+the digital ledger and allow a non-technical operator to record a pile consistently.
+
+Beyond the software, the project points to a shared data problem. India produces
 enormous quantities of organic waste and publishes very little standardised compost
 data. A common protocol for recording feedstock mass, temperature, moisture and
 germination across campuses would let the pipeline built here be trained and tested
-on data that matters to the institutions generating the waste.
+on data that matters to the institutions generating the waste. Because the
+application runs offline from one container and reports its own provenance tiers,
+it can serve as both a decision aid and a data-collection front end for that effort.
 }

@@ -4,39 +4,74 @@
 
 \section{Background}
 
-Indian households discard about 78 million tonnes of food a year \cite{unep2024};
-landfilled food emits methane (28$\times$ CO$_2$) \cite{ipcc2021}, and SWM Rules 2016
-mandate on-site wet-waste processing \cite{swm2016}. Failures occur at the mix (C/N,
-moisture, pH), timing (phytotoxicity) and use (phosphorus overload).
+Indian households discard about 78 million tonnes of food a year, roughly 55~kg per
+person \cite{unep2024}. In a landfill that organic fraction decays without oxygen and
+emits methane, roughly 28 times more warming than carbon dioxide over a century
+\cite{ipcc2021}; the Solid Waste Management Rules, 2016 already expect large
+generators, including campuses and hostels, to process wet waste on site and keep
+garden waste separate \cite{swm2016}. Composting closes that loop at household scale,
+but three failures are invisible until they happen. The mix fails when the
+carbon-to-nitrogen ratio, moisture or pH is unsuitable. The timing fails when
+immature compost is phytotoxic and stops seeds germinating. The use fails when even
+mature compost, applied without a limit, overloads a pot with phosphorus.
 
 \section{Overview}
 
-CompostMitra is offline-first: a blender gives C/N, moisture, pH, NPK; a plant-aware
-optimiser explains each recipe by removing one scrap; a random forest estimates
-$P(\text{GI}\geq 80)$ from four readings; a dose panel caps P and volume; a 45-day
-twin and carbon ledger.
+CompostMitra is an offline-first application that turns what a kitchen already has
+into four answers in one pipeline. A pure dry-matter blender converts scrap masses
+into C/N, moisture, pH and NPK. A plant-aware optimiser scores candidate mixtures
+against a crop's N-P-K appetite, penalises phosphorus excess, pH excursion and C/N
+distance, and explains each ranked recipe by removing one scrap and re-blending.
+A random forest estimates $P(\text{GI}\geq 80)$ from pile age, temperature, moisture
+and pH, the four readings a household can take. A dose panel converts the mixture
+into grams per pot with explicit phosphorus and soil-volume ceilings. A 45-day
+kinetic twin, a carbon ledger, a feedstock library and an impact ledger complete the
+tool, which is built from one Docker command and tested offline.
 
 \section{Motivation}
 
-Dry-matter calculators and generic apps fail households, while pile-clustered data
-inflates row-split accuracy; we keep deterministic science deterministic, learn only
-maturity and validate on held-out batches.
+Extension calculators are scientifically correct but ask for dry-matter carbon and
+nitrogen percentages that a household does not have; consumer apps accept kitchen
+inputs but give generic advice; countertop electric devices dry and grind food rather
+than compost it. Published maturity models are also usually trained on small
+laboratory datasets clustered by pile, so row-level train/test splits place rows from
+the same batch on both sides and inflate reported accuracy. This project therefore
+keeps the deterministic science deterministic, trains machine learning only for the
+biological maturity question, validates on whole held-out batches, and reports the
+dataset on which the model fails. Quantities, scores and custody of the model
+artifact are exposed so that a claim can be checked rather than trusted.
 
 \section{Problem Statement and Objectives}
 
-Households cannot balance scraps, judge maturity or dose safely. Objectives: (i)
-mass balance vs Cornell 30:1; (ii) a real-row, held-out-batch classifier; (iii) a
-recommender with P cap and leave-one-out; (iv) an offline app with calculator,
-contract and wording tests.
+A household or campus cannot translate the scraps it has into a balanced mixture,
+judge when the pile is mature, or check how much compost to apply. The project
+pursues four objectives:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item a deterministic mass-balance blender validated against the Cornell 30:1
+        reference;
+  \item a maturity classifier trained only on real laboratory rows and validated on
+        held-out whole batches;
+  \item a plant-specific recipe recommender with a phosphorus cap, pH penalty and
+        leave-one-out explanation; and
+  \item an offline, container-reproducible application with tests covering the
+        calculator, data contract and user-facing wording.
+\end{enumerate}
 
 \section{Summary}
 
-Decision support is the barrier.
+Organic waste is a large, wet and methane-prone fraction of municipal waste, and
+regulation already expects on-site processing. The barrier is decision support:
+a balanced mix, a maturity estimate and a safe dose, supplied here with transparent
+arithmetic and a narrowly validated model.
 
 \section{Organization of Report}
 
-Chapters~\ref{ch:lit}--\ref{ch:concl} cover related work, design, implementation,
-validation and conclusion.
+Chapter~\ref{ch:lit} reviews related work and derives the research gap.
+Chapter~\ref{ch:method} presents the proposed solution, architecture, methodology,
+requirements and safety considerations. Chapter~\ref{ch:impl} describes the
+implementation, data preparation, model configuration and screenshots.
+Chapter~\ref{ch:results} reports validation metrics, deterministic checks and
+limitations, and Chapter~\ref{ch:concl} concludes with future scope.
 
 %--------------------------------------------------------------------------------------
 }

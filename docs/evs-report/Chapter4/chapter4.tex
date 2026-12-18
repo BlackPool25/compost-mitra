@@ -4,41 +4,166 @@
 
 \section{System Design and Architecture}
 
-FastAPI (14 endpoints) + Next.js 14; cached model; missing model returns a rule
-score.
+The implementation is two containers: a FastAPI service exposing 14 JSON endpoints
+and a Next.js 14 frontend that calls the API directly. Eleven endpoints are used by
+the screens; the vision estimate and the ESG certificate routes are API-only, and
+the health endpoint serves operations and the container check. The client sends
+lower-snake JSON, the service validates it and calls one engine function, and the
+response carries its own provenance labels. The model is loaded once and cached;
+the deterministic engines are stateless. Requests take about 1~ms for a blend,
+1--3~ms for the balancer, 62--74~ms for a recipe search and 12~ms for the twin.
+
+Failure is made visible. If the model artifact cannot be unpickled, the API returns
+the documented rule score with \texttt{mode: "rule"} and a badge on the card rather
+than a fabricated probability. The health endpoint reports whether the model loaded,
+which estimators it contains and the first 16 hexadecimal characters of the pickle's
+SHA-256. No endpoint calls an external service; after the image is built the stack
+runs without a network.
 
 \section{Data Collection and Pre-processing}
 
-Hafsa--Kibria (452, 46 batches) \cite{khandakar2025}, Zhang GI (310) \cite{zhang2026}
-and Mullick 1,314 (452 duplicate + 862 SMOTE, excluded) \cite{mullick2025}: SHA-256
-checked, range-validated; features day/temp/moisture/pH; target GI~$\geq$~80.
+\begin{table}[!htbp]
+\centering
+\caption{Datasets and their role}
+\label{tab:datasets}
+\small
+\begin{tabular}{p{2.9cm}p{1.1cm}p{1.7cm}p{1.9cm}p{3.5cm}}
+\toprule
+\textbf{Dataset} & \textbf{Rows} & \textbf{Groups} & \textbf{Licence} & \textbf{Role} \\
+\midrule
+Hafsa--Kibria & 452 & 46 batches & CC BY 4.0 & Training, validation, holdout \\
+Zhang GI subset & 310 & 96 study IDs & CC BY 4.0 & External sanity check only \\
+Mullick real & 452 & 46 batches & CC BY 4.0 & Duplicate of Hafsa; excluded \\
+Mullick synthetic & 862 & -- & CC BY 4.0 & SMOTE; excluded \\
+Ingredient table & 25 & -- & compiled & Blender catalog, literature sources \\
+Plant table & 15 & -- & compiled & Nutrient bands and phosphorus caps \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:datasets} lists the data used. Raw files are downloaded once and
+checked against SHA-256 checksums in a manifest. Columns are mapped to a frozen
+lower-snake vocabulary, rows carry a batch key, and \texttt{datacheck.py --strict}
+rejects values outside the contract ranges (C/N 4--150, pH 0--14, moisture 0--100,
+NPK 0--10) or a weight vector that does not sum to one within $10^{-6}$. The three
+clean files contain no missing values and no rejected rows.
+
+The Hafsa batch key and the Zhang study identifier are not present in the raw
+headers and were derived during cleaning; the derivation is documented but not
+automated, a reproducibility weakness noted in Chapter~\ref{ch:results}. The
+operational feature set is $\{\text{day}, \text{temp}, \text{moist\_pct},
+\text{ph}\}$. A laboratory set adds ammonia, nitrate, electrical conductivity and
+organic matter, and a reference set adds C/N, total nitrogen and total organic
+carbon to demonstrate leakage; only the sensor set is used operationally. The
+target is mature when GI~$\geq$~80.
 
 \section{Tools, Technologies and Resources}
 
-Python 3.11/FastAPI/scikit-learn 1.5.1/XGBoost 2.1.1; Next.js 14/React/Tailwind;
-129 tests, Playwright; 25 feedstocks, 15 plants.
+\begin{table}[!htbp]
+\centering
+\caption{Implementation stack}
+\label{tab:stack}
+\small
+\begin{tabular}{p{2.6cm}p{5.2cm}p{5.0cm}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Why} \\
+\midrule
+Language & Python 3.11 & Artifact compatibility, wheel availability \\
+Service & FastAPI, Uvicorn & Typed JSON, low overhead, local only \\
+Modelling & scikit-learn 1.5.1, XGBoost 2.1.1, SciPy, NumPy & Forest, boosting, constrained optimisation \\
+Interface & Next.js 14, React 18, TypeScript, Tailwind & Static build, typed API client \\
+Container & Docker, Compose v2 & Reproducible start; host ports 8420/8421 \\
+Testing & pytest (129 tests), Playwright & Unit, contract, browser walkthrough \\
+Quality & Ruff, CycloneDX SBOM, GitHub Actions & Lint, dependency inventory, CI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each of the 25 feedstocks carries carbon, nitrogen, phosphorus, potassium, moisture,
+pH shift, a dry-matter basis flag and a literature source; each of the 15 plants
+carries N-P-K bands, a pH range, a phosphorus cap and a source. These tables are the
+only recommender inputs that are not learned.
 
 \section{Model Development and Implementation}
 
-Forest (200 trees, seed 42) and XGBoost (200 rounds) classify maturity; six batches
-(44 rows) held out, 40 batches in five folds; five seeds pass BA~$\geq$~0.70/PR-AUC~$\geq$~0.50;
-forest served (0.876). Dose: 1500~g $\rightarrow$ 4.5/3~g P, 15\% volume. Twin: 20~kg
-peaks 61.3~$^\circ$C, 4 days $\geq$~55~$^\circ$C, stabilises day 16. Ledger: 100~kg
-vegetable scraps $\rightarrow$ 1.09~kg CH$_4$ avoided, 12.5~kg compost, 14.43~kg CO$_2$e net.
+Four classifiers were trained on the sensor set: a majority dummy, logistic
+regression, a random forest \cite{breiman2001} and XGBoost \cite{chen2016}. The
+forest uses 200 trees, maximum depth 10, minimum leaf size 5, balanced class weights
+and seed 42; XGBoost uses 200 rounds, depth 3, learning rate 0.1, subsample 0.8,
+column sample 0.8 and regularisation $1.0$. A ridge regressor predicts the
+germination index. No hyperparameter search was run, because with 408 training rows
+it would tune to the folds. Six batches (44 rows) are held out before training; the
+other 40 are split into five stratified groups by batch, and all five seeds pass the
+pre-set gates of balanced accuracy $\geq 0.70$ and PR-AUC $\geq 0.50$. The forest is
+the served probability, matching the reported 0.876; XGBoost is kept as a
+comparison.
+
+Three explanation paths accompany the model. The probability card shows both model
+outputs and their consensus, and the consensus text checks the GI estimate before
+claiming maturity. The recipe card decomposes the blend into per-scrap shares of dry
+carbon and dry nitrogen and its own C/N, computed with the same mass balance as the
+blend. Leave-one-out removes one scrap, renormalises, re-blends and reports the
+score change; a positive change means the blend worsens without that scrap.
+
+The dose panel uses a finished-compost yield, 10--20\% first-year nitrogen
+availability and a 25\% volume ceiling: at 500~g per pot tomato receives 5--11\% of
+seasonal nitrogen with 1.5~g phosphorus against a 3~g ceiling and 5\% volume; at
+1500~g phosphorus reaches 4.5~g and exceeds the ceiling while volume is 15\% of the
+25\% limit. The kinetic twin integrates five state equations with RK45; the default
+20~kg pile peaks at 61.3~$^\circ$C, holds four consecutive days above 55~$^\circ$C
+and reports stabilisation on day 16. Its pathogen log-kill is capped at 9. The
+carbon ledger caps degradable organic carbon at 80\% of measured wet carbon and
+computes compost from dry matter at 40\% moisture: 100~kg of vegetable scraps yields
+1.0944~kg of avoided methane, 12.5~kg of compost and 14.43~kg CO$_2$e net.
 
 \section{Implementation Screenshots}
 
-Playwright: balancer at 6.8~kg (grade A, C/N 34.0, 62.1\%), recipe reverse and
-1500~g dose.
+The screenshots come from the containerised build driven by Playwright against the
+real API. The implementation has eight screens: home, studio, recipes, pile twin,
+ready check, plants, library and impact. The five figures below trace the central
+path. Figure~\ref{fig:studio} shows the balancer after entering 6.8~kg of scraps:
+C/N is 34.0, moisture 62.1\% and the grade is~A. Figure~\ref{fig:recipes} shows the
+reverse of the top tomato card with per-scrap carbon and nitrogen shares and
+leave-one-out bars. Figure~\ref{fig:dose} shows the dose panel at 1500~g per pot:
+phosphorus is above its ceiling while volume remains below its limit.
+Figure~\ref{fig:ready} shows day 45, where the 32\% model probability and the GI
+estimate of 91 disagree and the tool recommends an almost-ready verdict and the
+sprout test. Figure~\ref{fig:impact} shows the monthly ledger for a family of four:
+26~kg diverted, 5.9~kg compost worth Rs.~133 and 8.0~kg CO$_2$e avoided.
 
 \begin{figure}[!htbp]
 \centering
-\setlength{\fboxsep}{0pt}%
-\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_studio}}\hfill
-\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_analysis_crop}}\hfill
-\fbox{\includegraphics[width=\dimexpr0.15\textwidth-0.8pt\relax]{fig_dose}}
-\caption{Screenshots: balancer (left), recipe reverse (centre), 1500~g dose (right).}
-\label{fig:screens}
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr0.56\textwidth-0.8pt\relax]{fig_studio}}
+\caption{Balancer result after entering dry leaves, grass clippings, vegetable scraps and coffee grounds. Grade A corresponds to C/N 25--35 and pH 6.0--7.5.}
+\label{fig:studio}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr0.78\textwidth-0.8pt\relax]{fig_analysis_crop}}
+\caption{Reverse of the top tomato recipe card. Bars show which scrap supplied the carbon and nitrogen; leave-one-out bars show the score change when each scrap is removed.}
+\label{fig:recipes}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr0.72\textwidth-0.8pt\relax]{fig_dose}}
+\caption{Dose panel for the top-ranked tomato recipe at 1500~g per pot: phosphorus reaches 4.5~g against the 3~g ceiling while volume remains 15\% of the 25\% limit.}
+\label{fig:dose}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr0.55\textwidth-0.8pt\relax]{fig_ready_check}}
+\caption{Maturity check at day 45: the model probability is 32\% while the sprout-test estimate is 91 (ready at 80), so the verdict is ``Almost ready'' and the two-day sprout test is recommended.}
+\label{fig:ready}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr0.50\textwidth-0.8pt\relax]{fig_impact_full}}
+\caption{Impact ledger for a household of four after one month: 26~kg diverted, 5.9~kg compost worth Rs.~133 and 8.0~kg CO$_2$e avoided. These are planning estimates, not carbon credits.}
+\label{fig:impact}
 \end{figure}
 
 %--------------------------------------------------------------------------------------

@@ -4,14 +4,14 @@ Environmental Science Project (BAIP508) report:
 **“Compost Mitra: Smart Compost Quality Prediction and Plant-Need-Driven Recipe Recommender”**
 
 This folder contains the complete LaTeX source, images, bibliography and a ready-built
-PDF (`Compost_Mitra_EVS_Report.pdf`, 20 pages). The report uses the 5th SEM AIML EVS
+PDF (`Compost_Mitra_EVS_Report.pdf`, 34 pages). The report uses the 5th SEM AIML EVS
 project format (`Classes/VTU.cls` and the supplied front-matter pages).
 
 ## 1. What is in this package?
 
 ```
 Thesis.tex                         Main LaTeX document (compile this file)
-Compost_Mitra_EVS_Report.pdf       Final built PDF (20 pages)
+Compost_Mitra_EVS_Report.pdf       Final built PDF (34 pages)
 Classes/VTU.cls                    VTU report class — required
 StyleFiles/watermark.sty           Watermark style — required
 Macros/MacroFile1.tex              Project macros
@@ -37,7 +37,7 @@ Photos/                            Team photographs for the declaration page
 bmsit25yearslogo.png, vtulogo.png, VTU.png, bmsitlogo.jpg, ThesisFigs/   Image assets
 ```
 
-The included PDF is the 20-page version current at packaging time. Rebuilding from
+The included PDF is the 34-page version current at packaging time. Rebuilding from
 this source produces `Thesis.pdf` (same content, with a fresh PDF timestamp).
 
 ## 2. Tools you need to install
@@ -156,14 +156,16 @@ passes.
 
 ## 5. Current report facts (at packaging time)
 
-- **Build:** pdfLaTeX, BibTeX, latexmk; 20 pages, 0 overfull boxes, 0 undefined
+- **Build:** pdfLaTeX, BibTeX, latexmk; 34 pages, 0 overfull boxes, 0 undefined
   references.
-- **Contents:** fixed front matter (10 pages), Chapters 1–6 (one page each), References
-  (1 page), and three appendices (SDG/CEP, Publications, Plagiarism — one page each).
-  This matches the page count of the supplied EVS template.
-- **Figures:** Figure 3.1 is a TikZ architecture diagram; Figure 4.1 is a three-panel
-  Playwright screenshot (balancer, recipe reverse, dose panel at 1500 g).
-- **References:** 9 cited entries in `References/references.bib`.
+- **Contents:** fixed front matter (10 pages), Chapters 1–6 (2, 3, 3, 5, 4 and 2 pages
+  respectively), References (2 pages), and three appendices (SDG/CEP, Publications,
+  Plagiarism — one page each).
+- **Figures and tables:** Figure 3.1 is a TikZ architecture diagram; Figures 4.1–4.5
+  are Playwright screenshots (balancer, recipe reverse, dose panel, day-45 maturity
+  check and monthly impact ledger). Tables cover the system comparison, requirements,
+  datasets, stack, validation and appendix mappings.
+- **References:** 18 cited entries in `References/references.bib`.
 
 ## 6. Troubleshooting
 
@@ -175,7 +177,7 @@ passes.
 | Warnings about `Label(s) may have changed` | Run the compile command again; or `latexmk -C` then rebuild. |
 | References or TOC show `??` | Run `latexmk` (not a single `pdflatex` run); BibTeX may not have completed yet. |
 | Images missing in Overleaf | Set **Main document** to `Thesis.tex` at the project root and keep the folder structure from the ZIP unchanged. |
-| Page count increased after editing | Check `Chapter*/chapter*.tex`; the 20-page layout relies on each chapter staying on one page. |
+| Page count increased after editing | Check `Chapter*/chapter*.tex`; the current layout is 34 pages and should stay in the 30–35 range. |
 
 ## 7. Sharing / licence notes
 

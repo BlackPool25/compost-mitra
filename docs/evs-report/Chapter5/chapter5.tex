@@ -4,35 +4,144 @@
 
 \section{Experimental Setup and Validation}
 
-Six of 46 Hafsa batches (5, 8, 32, 33, 41, 45; seed 42) were held out (44 rows, 408
-training); 40 batches formed five stratified folds. Pre-set gates: BA~$\geq$~0.70,
-PR-AUC~$\geq$~0.50; five seeds.
+Of the 46 Hafsa runs, six batches (5, 8, 32, 33, 41, 45; seed 42) were reserved
+before training, giving 44 holdout rows and 408 training rows. The remaining 40
+batches were split into five stratified groups by batch so that all rows of a pile
+stay in one fold. Two absolute gates were fixed in advance: balanced accuracy
+$\geq 0.70$ and PR-AUC $\geq 0.50$. Balanced accuracy is the mean of sensitivity and
+specificity; on a dataset where a constant ``not mature'' prediction already scores
+0.59 in raw accuracy, it is the only fair summary. Five seeds were swept to check
+that a result is not a split artefact.
 
 \section{Performance Evaluation Metrics}
 
-BA averages recall; F1 harmonic mean; ROC/PR rank; Brier calibrates; Wilson
-interval; GI RMSE. Thresholds: 0.70 ready, 0.40 almost ready.
+Accuracy is the fraction of correct predictions; balanced accuracy averages the
+recall of the two classes. F1 is the harmonic mean of precision and recall for the
+mature class. ROC-AUC summarises ranking across all thresholds and PR-AUC the same
+ranking under class imbalance. The Brier score measures probability calibration,
+lower being better, and the holdout interval is a Wilson interval, which behaves
+better than a normal interval for 44 observations. The germination-index regression
+is reported as root-mean-square error in index points. The interface uses thresholds
+of 0.70 for ``ready'' and 0.40 for ``almost ready''; these are product thresholds,
+not model parameters.
 
 \section{Results and Analysis}
 
-Dummy BA is 0.50; logistic falls from 0.844 to 0.767; the forest is most stable (CV
-0.875; holdout acc 0.864, BA 0.876, F1 0.850, ROC-AUC 0.944), while XGBoost leads
-CV (0.877) but drops to 0.793. Confusion is 21/5/1/17, Wilson [0.733, 0.936]. Lab
-features reach 0.904 but are unmeasurable at home; ridge GI RMSE is 21.2/34.5.
-Zhang (310 rows; 77.7\% vs 41.6\% mature): accuracy 0.626 is below the 0.777
-majority, BA 0.465, ROC-AUC 0.493 (chance) --- the domain boundary.
+\subsection{In-distribution performance}
 
-The blender reproduces Cornell 30.0; the optimiser finds recipes in under 70~ms
-over about 1,500 candidates. 129 tests cover engines, guards, wording and interface;
-CI builds images and checks model load; Playwright fixed two UI defects.
+Table~\ref{tab:cv} reports grouped cross-validation and the holdout for the sensor
+features. The dummy model reproduces the class prior at 0.50 balanced accuracy.
+Logistic regression reaches 0.844 in cross-validation and drops to 0.767 on unseen
+batches. The forest is the most stable model: 0.875 in cross-validation and 0.876 on
+the holdout, with an F1 of 0.850 and ROC-AUC 0.944. XGBoost has the best
+cross-validation score, 0.877, and the largest drop, 0.793. With 44 rows, one
+misclassified pile moves balanced accuracy by about 2.3 points, so the gap between
+forest and booster is not statistically decisive; the direction is, and the forest
+does not degrade. The forest's holdout confusion matrix is 21 true immature, 5 false
+alarms, 1 missed mature pile and 17 true mature; the Wilson 95\% interval for its
+balanced accuracy is [0.733, 0.936].
+
+\begin{table}[!htbp]
+\centering
+\caption{Sensor feature set: grouped cross-validation and held-out batches}
+\label{tab:cv}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{CV acc.} & \textbf{CV BA} & \textbf{CV ROC} & \textbf{Holdout acc.} & \textbf{Holdout BA} & \textbf{Holdout F1} \\
+\midrule
+Dummy & 0.574 & 0.500 & 0.500 & 0.591 & 0.500 & 0.000 \\
+Logistic & 0.835 & 0.844 & 0.927 & 0.795 & 0.767 & 0.710 \\
+Random forest & 0.868 & 0.875 & 0.943 & 0.864 & \textbf{0.876} & \textbf{0.850} \\
+XGBoost & \textbf{0.881} & \textbf{0.877} & \textbf{0.952} & \textbf{0.795} & 0.793 & 0.757 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Laboratory features and the out-of-distribution test}
+
+Adding ammonia, nitrate, conductivity and organic matter raises the forest's holdout
+balanced accuracy from 0.876 to 0.904 and the booster's from 0.793 to 0.897; the
+reference set with C/N, total nitrogen and organic carbon reaches 0.885. The gain is
+real but not deployable, because a household cannot measure those columns. Ridge
+regression on the germination index is weak: cross-validation RMSE is 21.2 points and
+holdout RMSE is 34.5, so the point estimate is shown as a secondary number with a
+wide uncertainty band, not as a measurement.
+
+The Zhang subset tests a different population: late-stage piles, forced aeration,
+higher moisture and 77.7\% mature rows against 41.6\% in Hafsa. Table~\ref{tab:zhang}
+shows that accuracy is 0.626, while predicting ``mature'' for every row would score
+0.777; balanced accuracy is 0.465 and ROC-AUC 0.493, which is chance. The result is
+reported as a failure and defines the boundary: the model is a screening aid for
+piles that resemble the training protocol, not a universal maturity meter.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cross-dataset transfer from Hafsa to the Zhang GI subset (310 rows)}
+\label{tab:zhang}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Balanced acc.} & \textbf{ROC-AUC} & \textbf{PR-AUC} \\
+\midrule
+Logistic & 0.626 & 0.470 & 0.425 & 0.754 \\
+Random forest & 0.626 & 0.465 & 0.493 & 0.798 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deterministic engines and regression tests}
+
+The blender reproduces the Cornell reference at C/N 30.0, inside the 28--32 band. A
+60/40 wet mixture of vegetable scraps and dry leaves yields 43.3 and is correctly
+graded carbon-heavy. The optimiser returns a feasible mixture in under 70~ms for a
+four-scrap inventory, exploring about 1,500 candidates. The default twin peaks at
+61.3~$^\circ$C, holds four consecutive days above 55~$^\circ$C and stabilises on day
+16. For 100~kg of vegetable scraps the carbon ledger returns 1.09~kg of avoided
+methane, 12.5~kg of finished compost and 14.43~kg CO$_2$e net, with degradable
+carbon capped by measured wet carbon.
+
+The suite contains 129 tests covering the blender and edge fixtures, the optimiser,
+the digital twin, the carbon ledger, the dose guardrails, the vision heuristic, the
+wording guard that blocks causal claims, the contribution shares, the rule fallback
+and the interface wiring. CI builds the frontend, runs the tests, builds the
+container image, boots it and asserts that the model loaded before the in-container
+data check. A Playwright walkthrough drives the eight screens against the live API;
+it found two interface defects that unit tests could not, a clipped chart label and
+recipe cards that overflowed at desktop width. Both were fixed and the screenshots
+retaken.
 
 \section{Limitations}
 
-Limits: 452 rows/one protocol/no field trial (Zhang shows the gap); derived keys;
-uncalibrated (Brier 0.107 Platt vs 0.096) verbal bands; XGBoost non-reproducible,
-forest served. Vision/ESG API-only (colour heuristic); inventory is a candidate set
-(amounts can exceed input); 50~g/handful assumed. Moisture unscored, P penalty,
-citrus bounds 10/20\%, twin ends ~80\% moisture, kill capped at 9.
+The dataset is the first limit: 452 rows from one laboratory protocol cannot
+represent every feedstock, climate and bin design, and no field trial has been run.
+The Zhang result shows the size of the domain gap rather than a hypothetical one.
+
+The second is provenance and certification. The Hafsa batch key and the Zhang study
+identifier were derived during cleaning and the derivation scripts are not committed;
+a reviewer should treat the grouped split as documented rather than fully
+reproducible. The forest's Brier score is slightly worse after Platt scaling (0.107
+against 0.096), so probabilities are not calibrated and the interface uses verbal
+bands. The XGBoost artifact and its metric rows were not reproducible across
+platforms at identical versions; they understate the booster and are not the served
+model.
+
+The third is scope. The vision estimate and the ESG certificate are API-only, and
+vision is a colour heuristic rather than a trained detector. The recipe optimiser
+uses the inventory as a candidate set rather than a per-item quantity limit, so a
+recommended amount can exceed what the user entered; the card prints the overage
+warning, but the mix is a target rather than an instruction buildable from current
+stock. Benefits treat a handful as 50~g and a cup as 150~g, so they are planning
+figures rather than measurements.
+
+The fourth is the deterministic models' remaining assumptions. Moisture is reported
+on the recipe card but is not part of its score, so a card can show a wetness warning
+beside a high match. Phosphorus is a penalty rather than an exclusion and the citrus
+bound differs between the recipe optimiser (10\%) and the balancer (20\%). The twin's
+water balance leaves the pile wetter than the dose module assumes (about 80\% at the
+end of the default run), and its pathogen log-kill is capped at 9 rather than
+reported as an unbounded integral. These are calibration items for the next field
+trial, not claims of finished physics.
 
 %--------------------------------------------------------------------------------------
 }

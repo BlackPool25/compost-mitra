@@ -44,7 +44,7 @@ the remaining pairs. Inspection shows these are dataset descriptions and metric 
 repeated where required (for example "day, temperature, moisture, pH" and the holdout
 counts). No duplicated paragraph or reused sentence was found.
 
-**Attribution.** 9 references, all cited and verified against DOI/publisher records.
+**Attribution.** 18 references, all cited and verified against DOI/publisher records.
 Every dataset is identified by source and licence in Chapter 4 and in the references.
 The architecture diagram is original TikZ; the screenshots are from this project's own
 build. No figure or table is reproduced from another work.
@@ -56,21 +56,21 @@ department's iThenticate/Turnitin and read the match list, not only the percenta
 
 ## 3. AI-detector risk evidence
 
-Metrics recomputed over the 1,166 words of Chapters 1–6 in the compressed 20-page build
-(tables and figure code excluded from the sentence statistics):
+Metrics recomputed over about 4,200 words of Chapters 1–6 prose in the 34-page build
+(tables and figure environments excluded from the sentence statistics):
 
 | Signal | Value | Reading |
 |---|---|---|
-| Sentences | 62 | — |
-| Mean sentence length | 18.8 words | normal academic range |
-| Standard deviation | 10.5 | high variance |
-| Coefficient of variation | 0.56 | moderate burstiness |
-| Sentences under 10 words | 27% | frequent short sentences break rhythm |
-| Sentences over 35 words | 5% | long sentences are rare |
-| Em dashes | 3 | not a strong marker |
-| "X, not Y" antithesis | 1 | about one per 1,166 words |
+| Sentences | 194 | — |
+| Mean sentence length | 21.7 words | normal academic range |
+| Standard deviation | 11.7 | high variance |
+| Coefficient of variation | 0.54 | moderate burstiness |
+| Sentences under 10 words | 14% | some short sentences break rhythm |
+| Sentences over 35 words | 11% | long sentences are present but not dominant |
+| Em dashes | 0 | not a marker either way |
+| "X, not Y" antithesis | 7 | about one per 600 words |
 | AI-marker vocabulary (delve, leverage, harness, showcase, robust, moreover, furthermore, additionally, pivotal, crucial, comprehensive, holistic, paradigm, streamline, foster, navigate, intricate, nuanced, testament, underscore, vibrant) | 0 occurrences | near-zero |
-| Repeated 8-grams | 18, shared objective lists repeated across Chapters 1 and 2 | no repeated sentence template |
+| Repeated 8-grams | 81, shared architecture/overview phrasing and repeated data/metric lists | no duplicated paragraph or copied sentence |
 
 The prose also carries specific, checkable detail throughout: exact row counts, batch
 IDs, seed values, Wilson intervals, confusion matrices, latency measurements, and two
