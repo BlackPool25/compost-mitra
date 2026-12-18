@@ -5,9 +5,9 @@
 \section{System Design and Architecture}
 
 The implementation is two containers: a FastAPI service exposing 14 JSON endpoints
-and a Next.js 14 frontend that calls the API directly. Eleven endpoints are used by
-the screens; the vision estimate and the ESG certificate routes are API-only, and
-the health endpoint serves operations and the container check. The client sends
+and a Next.js 14 frontend that calls the API directly. The vision estimate and ESG
+certificate routes are API-only, and the health endpoint serves operations and the
+container check; the remaining endpoints are called by the screens. The client sends
 lower-snake JSON, the service validates it and calls one engine function, and the
 response carries its own provenance labels. The model is loaded once and cached;
 the deterministic engines are stateless. Requests take about 1~ms for a blend,
